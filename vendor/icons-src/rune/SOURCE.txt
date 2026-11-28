@@ -1,0 +1,1 @@
+RuneIcons outline icons, commit fdc4861de160032d9ff0bcc58b4c62e849e5596b (2026-11-21), Apache-2.0 for icons (see LICENSE Part 1). Brand logos not included.

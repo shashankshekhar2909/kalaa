@@ -1,6 +1,6 @@
 {
   "name": "@kalaa/react",
-  "version": "0.3.2",
+  "version": "0.4.0",
   "description": "Accessible React component library, design blocks and page templates styled with Kalaa tokens.",
   "license": "Apache-2.0",
   "type": "module",
@@ -53,7 +53,9 @@
     "dist",
     "schemas",
     "components.json",
-    "llms.txt"
+    "llms.txt",
+    "THIRD_PARTY_NOTICES.md",
+    "LICENSES/"
   ],
   "peerDependencies": {
     "react": "^19.0.0",

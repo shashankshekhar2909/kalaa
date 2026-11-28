@@ -1,5 +1,15 @@
 # @kalaa/react
 
+## 0.4.0
+
+### Minor Changes
+
+- 34 new icons (60 total): dashboard, server, cpu, memory, container, storage, database, network, service, ai, model,
+  backup, restore, power, reboot, terminal, report, briefing, agent, team, social, mail, alert, calendar, chart-line,
+  chart-bar, link, globe, play, pause, stop, lock, unlock, eye. Imported from RuneIcons (Apache-2.0) and Lucide (ISC)
+  outline sets as single paths, rendered at Kalaa's 1.75 stroke (ADR-001). Existing icon names and paths are unchanged.
+  Licence notices ship in THIRD_PARTY_NOTICES.md and LICENSES/. New Storybook stories: Gallery, Grid check, Compare.
+
 ## 0.3.2
 
 ### Patch Changes

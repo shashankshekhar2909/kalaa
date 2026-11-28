@@ -1,11 +1,12 @@
 import type { ComponentPropsWithRef } from "react";
 import { cx } from "../../util";
+import { vendorIconPaths } from "./iconPaths.vendor";
 /**
  * The icon set: SVG path data on a 24 x 24 grid, drawn with a 1.75 stroke, round caps and joins, no fill.
  * To add an icon, add one entry here (a `d` string, or several joined by a space); its name becomes part of
  * `IconName` automatically. Draw with `currentColor` only: never put a colour in a path.
  */
-export const iconPaths = {
+const handDrawnIconPaths = {
   plus: "M12 5v14M5 12h14",
   minus: "M5 12h14",
   check: "M5 12.5l4.5 4.5L19 7.5",
@@ -33,6 +34,7 @@ export const iconPaths = {
   "log-out": "M10 4H5a1 1 0 0 0-1 1v14a1 1 0 0 0 1 1h5M15 8l4 4-4 4M19 12H9",
   refresh: "M20 11a8 8 0 0 0-14-4M4 4v4h4M4 13a8 8 0 0 0 14 4M20 20v-4h-4",
 } as const;
+export const iconPaths = { ...handDrawnIconPaths, ...vendorIconPaths } as const;
 export type IconName = keyof typeof iconPaths;
 /** Every available icon name, in declaration order. */
 export const iconNames = Object.keys(iconPaths) as IconName[];

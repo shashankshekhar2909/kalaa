@@ -1,6 +1,6 @@
 {
   "package": "@kalaa/react",
-  "version": "0.3.2",
+  "version": "0.4.0",
   "schemas": {
     "ResumeData": "@kalaa/react/resume.schema.json",
     "PortfolioData": "@kalaa/react/portfolio.schema.json"
@@ -2541,7 +2541,7 @@
     {
       "name": "Icon",
       "category": "Components",
-      "purpose": "Curated 24-icon set for operational interfaces: inline 24×24 SVG strokes using `currentColor`. Decorative by default (`aria-hidden=\"true\"`); pass `label` when the icon stands alone without text.",
+      "purpose": "Hand-drawn and imported outline icons for operational interfaces: inline 24×24 SVG strokes using `currentColor`. Decorative by default (`aria-hidden=\"true\"`); pass `label` when the icon stands alone without text.",
       "props": [
         {
           "name": "name",
