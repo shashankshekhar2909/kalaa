@@ -22,6 +22,9 @@ const stories = Object.values(index.entries as Record<string, { id: string; type
   (e) => e.type === "story",
 );
 
+// The two chart legends are tiny (about 5k pixels), so 54 anti-aliased pixels differ by 1% between this machine and the CI runner.
+const looseStories = new Set(["charts-chartlegend--swatch-legend", "charts-chartlegend--marker-legend"]);
+
 async function check(page: Page, id: string, globals: string, name: string, scope = "#storybook-root") {
   test.info().annotations.push({ type: "scan" });
   await page.goto(`/iframe.html?id=${id}&viewMode=story&globals=${globals}`);
@@ -32,7 +35,11 @@ async function check(page: Page, id: string, globals: string, name: string, scop
   expect(axe.violations.map((v) => `${v.id}: ${v.nodes.length} node(s)`)).toEqual([]);
   // The dialog is a fixed-position portal, so its element box is not the visual area: capture the viewport.
   if (scope === "body") await expect(page).toHaveScreenshot(name);
-  else await expect(page.locator(scope)).toHaveScreenshot(name);
+  else
+    await expect(page.locator(scope)).toHaveScreenshot(
+      name,
+      looseStories.has(id) ? { maxDiffPixelRatio: 0.02 } : undefined,
+    );
 }
 
 // Full matrix: every story, square shape, Neel, light and dark.
