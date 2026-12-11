@@ -1,5 +1,6 @@
 import { Select as BaseSelect } from "@base-ui/react/select";
 import { type ComponentProps } from "react";
+import { usePortalDirection } from "../../i18n/KalaaProvider";
 import { useMessage } from "../../i18n/useMessage";
 import { cx } from "../../util";
 export interface SelectOption {
@@ -45,6 +46,7 @@ export function Select({
   ...props
 }: SelectProps) {
   const placeholder = useMessage("select.placeholder", undefined, explicitPlaceholder);
+  const dir = usePortalDirection();
   return (
     <BaseSelect.Root
       items={options}
@@ -63,7 +65,7 @@ export function Select({
         <BaseSelect.Value placeholder={placeholder} />
         <BaseSelect.Icon aria-hidden="true">⌄</BaseSelect.Icon>
       </BaseSelect.Trigger>
-      <BaseSelect.Portal>
+      <BaseSelect.Portal dir={dir}>
         <BaseSelect.Positioner className="kl-select__positioner" sideOffset={4}>
           <BaseSelect.Popup className="kl-select__popup">
             <BaseSelect.List>

@@ -1,5 +1,6 @@
 import { Tooltip as BaseTooltip } from "@base-ui/react/tooltip";
 import type { ReactElement, ReactNode } from "react";
+import { usePortalDirection } from "../../i18n/KalaaProvider";
 import { cx } from "../../util";
 export type TooltipSide = "top" | "bottom" | "left" | "right";
 export type TooltipProps = {
@@ -31,11 +32,12 @@ export function Tooltip({
   delay = 250,
   className,
 }: TooltipProps) {
+  const dir = usePortalDirection();
   return (
     <BaseTooltip.Provider delay={delay}>
       <BaseTooltip.Root open={open} defaultOpen={defaultOpen} onOpenChange={(next) => onOpenChange?.(next)}>
         <BaseTooltip.Trigger delay={delay} render={children} />
-        <BaseTooltip.Portal>
+        <BaseTooltip.Portal dir={dir}>
           <BaseTooltip.Positioner className="kl-tooltip__positioner" side={side} sideOffset={6}>
             <BaseTooltip.Popup className={cx("kl-tooltip", className)}>{content}</BaseTooltip.Popup>
           </BaseTooltip.Positioner>

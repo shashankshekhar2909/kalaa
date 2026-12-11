@@ -32,6 +32,40 @@ import "@kalaa/tokens/tokens.css"; // 1. DTCG design token custom properties
 import "@kalaa/tokens/fonts.css"; // 2. Self-hosted IBM Plex fonts
 ```
 
+## Fonts by script
+
+Import `@kalaa/tokens/fonts.css` as shown above to enable the bundled IBM Plex Sans Devanagari. The `--kalaa-font-sans` stack already includes it, and the stylesheet's `unicode-range` declarations let the browser fetch Devanagari WOFF2 files only when rendered text needs them. Set `lang="hi"` on the document or relevant content for Hindi. Serve the accompanying `fonts/` directory alongside the stylesheet when loading it directly.
+
+To add Arabic or CJK support, host your own WOFF2 subsets and load their declarations after `fonts.css`. Add the families to the font stack before the system fallback. For example, these declarations show one Arabic subset and one Simplified Chinese subset. Use the ranges and weights supplied by your font vendor for each file.
+
+```css
+@font-face {
+  font-family: "App Arabic";
+  src: url("/fonts/arabic.woff2") format("woff2");
+  font-weight: 400;
+  font-display: swap;
+  unicode-range: U+0600-06FF;
+}
+
+@font-face {
+  font-family: "App Chinese";
+  src: url("/fonts/chinese-han-1.woff2") format("woff2");
+  font-weight: 400;
+  font-display: swap;
+  unicode-range: U+4E00-4EFF;
+}
+
+:root:lang(ar) {
+  --kalaa-font-sans: "IBM Plex Sans", "IBM Plex Sans Devanagari", "App Arabic", system-ui, sans-serif;
+}
+
+:root:lang(zh-Hans) {
+  --kalaa-font-sans: "IBM Plex Sans", "IBM Plex Sans Devanagari", "App Chinese", system-ui, sans-serif;
+}
+```
+
+Set the document's `lang` to match the content and use `dir="rtl"` for Arabic. For multilingual subtrees, apply the same font-stack override on their locale wrapper. Use language-specific CJK fonts for the appropriate glyph forms, with a separate declaration per subset and weight. Keep the WOFF2 subsets out of preload so the browser can fetch only the files needed for the rendered glyphs.
+
 ## Accents, Themes & Shapes
 
 Tokens are applied via plain HTML data attributes:

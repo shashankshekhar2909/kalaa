@@ -1,5 +1,6 @@
 import { Combobox as BaseCombobox } from "@base-ui/react/combobox";
 import { useMemo, type ComponentPropsWithRef } from "react";
+import { usePortalDirection } from "../../i18n/KalaaProvider";
 import { useMessages } from "../../i18n/useMessage";
 import { cx } from "../../util";
 export interface MultiSelectOption {
@@ -53,6 +54,7 @@ export function MultiSelect({
     () => new Map(options.map((option) => [option.value, option.label])),
     [options],
   );
+  const dir = usePortalDirection();
   return (
     <BaseCombobox.Root
       multiple
@@ -94,7 +96,7 @@ export function MultiSelect({
           className="kl-multi-select__input"
         />
       </BaseCombobox.Chips>
-      <BaseCombobox.Portal>
+      <BaseCombobox.Portal dir={dir}>
         <BaseCombobox.Positioner className="kl-multi-select__positioner" sideOffset={4}>
           <BaseCombobox.Popup className="kl-multi-select__popup">
             <BaseCombobox.Empty className="kl-multi-select__empty">{emptyMessage}</BaseCombobox.Empty>

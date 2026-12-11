@@ -26,6 +26,18 @@ describe("AI manifest (components.json and llms.txt)", () => {
     expect(committed.llmsTxt).toBe(formatLlmsTxt(manifest));
   });
 
+  it("resolves English defaults for props backed by the message catalog", () => {
+    const manifest = buildManifest();
+    const defaultFor = (component: string, prop: string) =>
+      manifest.components.find((entry) => entry.name === component)?.props.find((p) => p.name === prop)
+        ?.default;
+    expect(defaultFor("Summary", "heading")).toBe('"Summary"');
+    expect(defaultFor("Publications", "heading")).toBe('"Publications"');
+    expect(defaultFor("Combobox", "emptyMessage")).toBe('"No matching options"');
+    expect(defaultFor("ContactCard", "title")).toBe('"Get in touch"');
+    expect(defaultFor("Pagination", "formatPage")).toBe('"Page {page} of {pageCount}"');
+  });
+
   it("detects staleness when a component prop, default or JSDoc changes", () => {
     const manifest = buildManifest();
     const resumeHeader = manifest.components.find((c) => c.name === "ResumeHeader");

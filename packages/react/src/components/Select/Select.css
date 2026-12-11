@@ -29,7 +29,7 @@
   align-items: center;
   justify-content: space-between;
   gap: var(--kalaa-space-2);
-  text-align: left;
+  text-align: start;
 }
 .kl-select--sm {
   height: var(--kalaa-control-height-sm);

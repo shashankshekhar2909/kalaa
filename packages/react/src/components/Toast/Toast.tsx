@@ -1,5 +1,6 @@
 import { Toast as BaseToast } from "@base-ui/react/toast";
 import type { ComponentPropsWithoutRef, ReactNode } from "react";
+import { usePortalDirection } from "../../i18n/KalaaProvider";
 import { useMessages } from "../../i18n/useMessage";
 import { cx } from "../../util";
 export type ToastTone = "info" | "success" | "warning" | "danger";
@@ -58,10 +59,11 @@ function ToastList() {
 }
 /** Wraps an app or screen to display transient notifications triggered via `useToast()`. */
 export function ToastProvider({ children, timeout = 5000, limit = 3 }: ToastProviderProps) {
+  const dir = usePortalDirection();
   return (
     <BaseToast.Provider timeout={timeout} limit={limit}>
       {children}
-      <BaseToast.Portal>
+      <BaseToast.Portal dir={dir}>
         <ToastList />
       </BaseToast.Portal>
     </BaseToast.Provider>

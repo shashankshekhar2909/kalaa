@@ -6,6 +6,7 @@ import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { createScanner, LanguageVariant, SyntaxKind } from "typescript/unstable/ast";
+import { messagesEn } from "../src/i18n/messages.en.ts";
 
 const scriptDir = dirname(fileURLToPath(import.meta.url));
 const pkgRoot = join(scriptDir, "..");
@@ -458,6 +459,24 @@ export function extractFunctionDefaults(source, componentName) {
       );
       if (closeBrace === -1) break;
 
+      const body = source.slice(codeTokens[closeBrace].end).split(/^}/m, 1)[0];
+      const messageKeys = new Map();
+      for (const [, key, binding] of body.matchAll(
+        /\b(?:useMessage|message)\(\s*"([^"]+)",\s*undefined,\s*(\w+)\s*\)/g,
+      )) {
+        messageKeys.set(binding, key);
+      }
+      for (const [, binding, key] of body.matchAll(
+        /\b(\w+)\s*===\s*undefined\s*\?\s*message\(\s*"([^"]+)"\s*\)/g,
+      )) {
+        messageKeys.set(binding, key);
+      }
+      for (const [, binding, key] of body.matchAll(
+        /\b(\w+)\s*\?\s*\1\([^()\n]*\)\s*:\s*message\(\s*"([^"]+)"/g,
+      )) {
+        messageKeys.set(binding, key);
+      }
+
       let p = idx + 1;
       while (p < closeBrace) {
         if (codeTokens[p].kind === SyntaxKind.CommaToken) {
@@ -519,6 +538,13 @@ export function extractFunctionDefaults(source, componentName) {
             const lastValTok = codeTokens[elemEnd - 1];
             const rawDefault = source.slice(firstValTok.start, lastValTok.end).trim();
             defaults.set(propName, rawDefault);
+          } else {
+            const binding =
+              codeTokens[p + 1]?.kind === SyntaxKind.ColonToken ? codeTokens[p + 2]?.text : propName;
+            const key = messageKeys.get(binding);
+            if (Object.hasOwn(messagesEn, key)) {
+              defaults.set(propName, JSON.stringify(messagesEn[key]));
+            }
           }
         }
         p = elemEnd + 1;

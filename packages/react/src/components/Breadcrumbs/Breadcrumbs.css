@@ -20,6 +20,9 @@
   color: var(--kalaa-text-subtle);
   user-select: none;
 }
+.kl-breadcrumbs__separator:dir(rtl) {
+  transform: scaleX(-1);
+}
 .kl-breadcrumbs__link {
   color: var(--kalaa-text-muted);
   text-decoration: none;

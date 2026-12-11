@@ -1,6 +1,6 @@
 .kl-toast__viewport {
   position: fixed;
-  right: var(--kalaa-space-4);
+  inset-inline-end: var(--kalaa-space-4);
   bottom: var(--kalaa-space-4);
   z-index: 130;
   display: flex;

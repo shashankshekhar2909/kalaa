@@ -5,7 +5,7 @@ import { Badge } from "../Badge/Badge";
 import { cx } from "../../util";
 
 export type AwardsProps = ComponentPropsWithRef<"section"> & {
-  /** Section heading (default "Awards & publications"). */
+  /** Section heading. */
   heading?: string;
   /** Award and publication entries. */
   items: ResumeAwardItem[];

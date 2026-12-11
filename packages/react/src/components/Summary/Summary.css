@@ -20,7 +20,7 @@
 }
 .kl-summary__highlights {
   margin: var(--kalaa-space-1) 0 0;
-  padding-left: var(--kalaa-space-5);
+  padding-inline-start: var(--kalaa-space-5);
   display: grid;
   gap: var(--kalaa-space-1);
   font-size: var(--kalaa-font-size-sm);

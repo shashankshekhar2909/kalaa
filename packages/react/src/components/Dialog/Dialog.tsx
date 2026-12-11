@@ -1,5 +1,6 @@
 import { Dialog as BaseDialog } from "@base-ui/react/dialog";
 import { type ComponentProps, type ReactElement, type ReactNode } from "react";
+import { usePortalDirection } from "../../i18n/KalaaProvider";
 import { useMessages } from "../../i18n/useMessage";
 import { cx } from "../../util";
 export interface DialogProps extends Omit<ComponentProps<"div">, "title"> {
@@ -34,10 +35,11 @@ export function Dialog({
   ...props
 }: DialogProps) {
   const message = useMessages();
+  const dir = usePortalDirection();
   return (
     <BaseDialog.Root open={open} defaultOpen={defaultOpen} onOpenChange={onOpenChange}>
       {trigger && <BaseDialog.Trigger render={trigger} />}
-      <BaseDialog.Portal>
+      <BaseDialog.Portal dir={dir}>
         <BaseDialog.Backdrop className="kl-dialog__backdrop" />
         <BaseDialog.Viewport className="kl-dialog__viewport">
           <BaseDialog.Popup {...props} className={cx("kl-dialog", `kl-dialog--${size}`, className)}>

@@ -29,6 +29,11 @@ export * from "./components/Icon/Icon";
 export * from "./components/AppearanceMenu/AppearanceMenu";
 export * from "./components/charts";
 export * from "./blocks";
-export { KalaaProvider, type KalaaProviderProps, type MessageAdapter } from "./i18n/KalaaProvider";
+export {
+  KalaaProvider,
+  useDirection,
+  type KalaaProviderProps,
+  type MessageAdapter,
+} from "./i18n/KalaaProvider";
 export { useMessage } from "./i18n/useMessage";
 export type { Messages, MessageKey, MessageValues } from "./i18n/messages.en";

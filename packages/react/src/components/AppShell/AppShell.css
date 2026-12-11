@@ -10,7 +10,7 @@
   width: 240px;
   flex-shrink: 0;
   background: var(--kalaa-surface);
-  border-right: 1px solid var(--kalaa-border);
+  border-inline-end: 1px solid var(--kalaa-border);
 }
 .kl-app-shell__sidebar-inner {
   box-sizing: border-box;
@@ -95,7 +95,7 @@
   }
   .kl-app-shell__sidebar {
     width: auto;
-    border-right: 0;
+    border-inline-end: 0;
     border-bottom: 1px solid var(--kalaa-border);
   }
   .kl-app-shell__sidebar-inner {

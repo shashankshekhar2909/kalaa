@@ -7,7 +7,8 @@
 .kl-combobox__input {
   box-sizing: border-box;
   width: 100%;
-  padding: var(--kalaa-space-2) var(--kalaa-space-7) var(--kalaa-space-2) var(--kalaa-space-3);
+  padding-block: var(--kalaa-space-2);
+  padding-inline: var(--kalaa-space-3) var(--kalaa-space-7);
   border: 1px solid var(--kalaa-border);
   border-radius: var(--kalaa-radius-md);
   background: var(--kalaa-surface);
@@ -38,7 +39,7 @@
 }
 .kl-combobox__trigger {
   position: absolute;
-  right: var(--kalaa-space-2);
+  inset-inline-end: var(--kalaa-space-2);
   display: inline-flex;
   align-items: center;
   justify-content: center;

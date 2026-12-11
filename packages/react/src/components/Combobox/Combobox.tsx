@@ -1,5 +1,6 @@
 import { Combobox as BaseCombobox } from "@base-ui/react/combobox";
 import { useMemo, type ComponentPropsWithRef } from "react";
+import { usePortalDirection } from "../../i18n/KalaaProvider";
 import { useMessages } from "../../i18n/useMessage";
 import { cx } from "../../util";
 export interface ComboboxOption {
@@ -52,6 +53,7 @@ export function Combobox({
       }),
     [options],
   );
+  const dir = usePortalDirection();
   return (
     <BaseCombobox.Root
       items={collection}
@@ -78,7 +80,7 @@ export function Combobox({
           ⌄
         </BaseCombobox.Trigger>
       </div>
-      <BaseCombobox.Portal>
+      <BaseCombobox.Portal dir={dir}>
         <BaseCombobox.Positioner className="kl-combobox__positioner" sideOffset={4}>
           <BaseCombobox.Popup className="kl-combobox__popup">
             <BaseCombobox.Empty className="kl-combobox__empty">{emptyMessage}</BaseCombobox.Empty>

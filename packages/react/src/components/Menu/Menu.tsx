@@ -1,5 +1,6 @@
 import { Menu as BaseMenu } from "@base-ui/react/menu";
 import type { ComponentPropsWithRef, ReactElement, ReactNode } from "react";
+import { usePortalDirection } from "../../i18n/KalaaProvider";
 import { cx } from "../../util";
 export type MenuItemTone = "default" | "danger";
 export type MenuEntry =
@@ -79,10 +80,11 @@ export function Menu({
   className,
   ...props
 }: MenuProps) {
+  const dir = usePortalDirection();
   return (
     <BaseMenu.Root open={open} defaultOpen={defaultOpen} onOpenChange={(next) => onOpenChange?.(next)}>
       <BaseMenu.Trigger render={trigger} />
-      <BaseMenu.Portal>
+      <BaseMenu.Portal dir={dir}>
         <BaseMenu.Positioner className="kl-menu__positioner" align={align} sideOffset={4}>
           <BaseMenu.Popup {...props} className={cx("kl-menu", className)}>
             {items
