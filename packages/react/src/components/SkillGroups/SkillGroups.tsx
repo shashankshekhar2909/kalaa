@@ -1,4 +1,5 @@
 import type { ComponentPropsWithRef } from "react";
+import { useMessages } from "../../i18n/useMessage";
 import type { ResumeSkillGroup } from "../../schemas/types";
 import { Badge } from "../Badge/Badge";
 import { cx } from "../../util";
@@ -16,13 +17,15 @@ export type SkillGroupsProps = ComponentPropsWithRef<"section"> & {
 
 /** Grouped technical and domain skills rendered as a definition list with Kalaa `Badge` items. */
 export function SkillGroups({
-  heading = "Skills",
+  heading: explicitHeading,
   groups,
   layout = "grid",
   headingLevel = 2,
   className,
   ...props
 }: SkillGroupsProps) {
+  const message = useMessages();
+  const heading = message("skillGroups.heading", undefined, explicitHeading);
   const Heading = `h${headingLevel}` as "h2" | "h3";
   return (
     <section {...props} className={cx("kl-skill-groups", `kl-skill-groups--${layout}`, className)}>

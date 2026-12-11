@@ -1,4 +1,5 @@
 import type { ComponentPropsWithRef } from "react";
+import { useMessages } from "../../i18n/useMessage";
 import type { ResumeAwardItem } from "../../schemas/types";
 import { Badge } from "../Badge/Badge";
 import { cx } from "../../util";
@@ -14,12 +15,14 @@ export type AwardsProps = ComponentPropsWithRef<"section"> & {
 
 /** Honours, awards and peer-reviewed publications list with `<time>` dates, issuer details and category badges. */
 export function Awards({
-  heading = "Awards & publications",
+  heading: explicitHeading,
   items,
   headingLevel = 2,
   className,
   ...props
 }: AwardsProps) {
+  const message = useMessages();
+  const heading = message("awards.heading", undefined, explicitHeading);
   const Heading = `h${headingLevel}` as "h2" | "h3";
   const ItemHeading = `h${headingLevel + 1}` as "h3" | "h4";
   return (
@@ -63,6 +66,8 @@ export function Awards({
 export type PublicationsProps = AwardsProps;
 
 /** Convenience wrapper around `Awards` defaulted to the "Publications" heading. */
-export function Publications({ heading = "Publications", ...props }: PublicationsProps) {
+export function Publications({ heading: explicitHeading, ...props }: PublicationsProps) {
+  const message = useMessages();
+  const heading = message("publications.heading", undefined, explicitHeading);
   return <Awards heading={heading} {...props} />;
 }

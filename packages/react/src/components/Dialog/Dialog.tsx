@@ -1,5 +1,6 @@
 import { Dialog as BaseDialog } from "@base-ui/react/dialog";
 import { type ComponentProps, type ReactElement, type ReactNode } from "react";
+import { useMessages } from "../../i18n/useMessage";
 import { cx } from "../../util";
 export interface DialogProps extends Omit<ComponentProps<"div">, "title"> {
   /** Controlled open state. */
@@ -32,6 +33,7 @@ export function Dialog({
   className,
   ...props
 }: DialogProps) {
+  const message = useMessages();
   return (
     <BaseDialog.Root open={open} defaultOpen={defaultOpen} onOpenChange={onOpenChange}>
       {trigger && <BaseDialog.Trigger render={trigger} />}
@@ -41,7 +43,7 @@ export function Dialog({
           <BaseDialog.Popup {...props} className={cx("kl-dialog", `kl-dialog--${size}`, className)}>
             <div className="kl-dialog__header">
               <BaseDialog.Title className="kl-dialog__title">{title}</BaseDialog.Title>
-              <BaseDialog.Close className="kl-dialog__close" aria-label="Close">
+              <BaseDialog.Close className="kl-dialog__close" aria-label={message("dialog.close")}>
                 ×
               </BaseDialog.Close>
             </div>

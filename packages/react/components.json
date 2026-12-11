@@ -145,7 +145,7 @@
           "name": "heading",
           "type": "string",
           "required": false,
-          "default": "\"Summary\"",
+          "default": null,
           "description": "Section heading text (default \"Summary\")."
         },
         {
@@ -181,7 +181,7 @@
           "name": "heading",
           "type": "string",
           "required": false,
-          "default": "\"Experience\"",
+          "default": null,
           "description": "Section heading (default \"Experience\")."
         },
         {
@@ -281,7 +281,7 @@
           "name": "heading",
           "type": "string",
           "required": false,
-          "default": "\"Education\"",
+          "default": null,
           "description": "Section heading (default \"Education\")."
         },
         {
@@ -310,7 +310,7 @@
           "name": "heading",
           "type": "string",
           "required": false,
-          "default": "\"Skills\"",
+          "default": null,
           "description": "Section heading (default \"Skills\")."
         },
         {
@@ -346,7 +346,7 @@
           "name": "heading",
           "type": "string",
           "required": false,
-          "default": "\"Projects\"",
+          "default": null,
           "description": "Section heading (default \"Projects\")."
         },
         {
@@ -453,7 +453,7 @@
           "name": "heading",
           "type": "string",
           "required": false,
-          "default": "\"Certifications\"",
+          "default": null,
           "description": "Section heading (default \"Certifications\")."
         },
         {
@@ -482,7 +482,7 @@
           "name": "heading",
           "type": "string",
           "required": false,
-          "default": "\"Languages\"",
+          "default": null,
           "description": "Section heading (default \"Languages\")."
         },
         {
@@ -511,7 +511,7 @@
           "name": "heading",
           "type": "string",
           "required": false,
-          "default": "\"Awards & publications\"",
+          "default": null,
           "description": "Section heading (default \"Awards & publications\")."
         },
         {
@@ -540,7 +540,7 @@
           "name": "heading",
           "type": "string",
           "required": false,
-          "default": "\"Publications\"",
+          "default": null,
           "description": "Section heading (default \"Awards & publications\")."
         },
         {
@@ -717,7 +717,7 @@
           "name": "ctaLabel",
           "type": "string",
           "required": false,
-          "default": "\"Read case study\"",
+          "default": null,
           "description": "Link button label."
         },
         {
@@ -739,7 +739,7 @@
           "name": "heading",
           "type": "string",
           "required": false,
-          "default": "\"Timeline\"",
+          "default": null,
           "description": "Optional section heading (default \"Timeline\")."
         },
         {
@@ -818,7 +818,7 @@
           "name": "title",
           "type": "string",
           "required": false,
-          "default": "\"Get in touch\"",
+          "default": null,
           "description": "Heading for the contact card."
         },
         {
@@ -867,7 +867,7 @@
           "name": "ctaLabel",
           "type": "string",
           "required": false,
-          "default": "\"Send email\"",
+          "default": null,
           "description": "Primary email button label."
         },
         {
@@ -1125,7 +1125,7 @@
           "name": "heading",
           "type": "string",
           "required": false,
-          "default": "\"Frequently asked questions\"",
+          "default": null,
           "description": "Section heading (default \"Frequently asked questions\")."
         },
         {
@@ -1426,21 +1426,21 @@
           "name": "originalLabel",
           "type": "string",
           "required": false,
-          "default": "\"Original\"",
+          "default": null,
           "description": ""
         },
         {
           "name": "proposedLabel",
           "type": "string",
           "required": false,
-          "default": "\"Proposed\"",
+          "default": null,
           "description": ""
         },
         {
           "name": "emptyLabel",
           "type": "string",
           "required": false,
-          "default": "\"No value\"",
+          "default": null,
           "description": ""
         }
       ],
@@ -1692,7 +1692,7 @@
           "name": "placeholder",
           "type": "string",
           "required": false,
-          "default": "\"Select an option\"",
+          "default": null,
           "description": "Text shown when nothing is selected."
         },
         {
@@ -2094,7 +2094,7 @@
           "name": "emptyMessage",
           "type": "string",
           "required": false,
-          "default": "\"No records\"",
+          "default": null,
           "description": ""
         }
       ],
@@ -2130,28 +2130,28 @@
           "name": "previousLabel",
           "type": "string",
           "required": false,
-          "default": "\"Previous\"",
+          "default": null,
           "description": ""
         },
         {
           "name": "nextLabel",
           "type": "string",
           "required": false,
-          "default": "\"Next\"",
+          "default": null,
           "description": ""
         },
         {
           "name": "emptyLabel",
           "type": "string",
           "required": false,
-          "default": "\"No pages\"",
+          "default": null,
           "description": ""
         },
         {
           "name": "formatPage",
           "type": "(page: number, pageCount: number) => string",
           "required": false,
-          "default": "defaultFormatPage",
+          "default": null,
           "description": ""
         }
       ],
@@ -2195,7 +2195,7 @@
           "name": "unavailableLabel",
           "type": "string",
           "required": false,
-          "default": "\"Unavailable\"",
+          "default": null,
           "description": ""
         }
       ],
@@ -2238,7 +2238,7 @@
           "name": "alternativesLabel",
           "type": "string",
           "required": false,
-          "default": "\"Ranked alternatives\"",
+          "default": null,
           "description": ""
         },
         {
@@ -2303,7 +2303,7 @@
           "name": "label",
           "type": "string",
           "required": false,
-          "default": "\"Code\"",
+          "default": null,
           "description": "Accessible name of the code region, for example \"Install command\"."
         },
         {
@@ -2382,7 +2382,7 @@
           "name": "label",
           "type": "string",
           "required": false,
-          "default": "\"Breadcrumb\"",
+          "default": null,
           "description": "Accessible name for the `<nav>` landmark (default \"Breadcrumb\")."
         }
       ],
@@ -2425,7 +2425,7 @@
           "name": "emptyMessage",
           "type": "string",
           "required": false,
-          "default": "\"No matching options\"",
+          "default": null,
           "description": "Message shown when no option matches the search query."
         },
         {
@@ -2483,7 +2483,7 @@
           "name": "label",
           "type": "ReactNode",
           "required": false,
-          "default": "\"Drop a file here, or click to browse\"",
+          "default": null,
           "description": "Primary prompt inside the drop target."
         },
         {
@@ -2669,7 +2669,7 @@
           "name": "emptyMessage",
           "type": "string",
           "required": false,
-          "default": "\"No matching options\"",
+          "default": null,
           "description": "Message shown when no option matches the search query."
         },
         {
@@ -2755,7 +2755,7 @@
           "name": "label",
           "type": "string",
           "required": false,
-          "default": "\"Appearance\"",
+          "default": null,
           "description": "Trigger button and popover heading label (default \"Appearance\")."
         },
         {
@@ -3011,7 +3011,7 @@
           "name": "label",
           "type": "string",
           "required": false,
-          "default": "\"Loading\"",
+          "default": null,
           "description": "Accessible text announced to screen readers (`role=\"status\"`). Ignored when `decorative`."
         },
         {

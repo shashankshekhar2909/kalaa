@@ -1,4 +1,5 @@
 import { useId, useState, type ComponentPropsWithRef, type ReactNode } from "react";
+import { useMessages } from "../../i18n/useMessage";
 import { cx } from "../../util";
 import { Banner } from "../Banner/Banner";
 import { EmptyState } from "../EmptyState/EmptyState";
@@ -63,11 +64,11 @@ export function ChartFrame({
   loading = false,
   empty = false,
   error,
-  loadingLabel = "Loading chart data…",
-  emptyTitle = "No data available",
+  loadingLabel: explicitLoadingLabel,
+  emptyTitle: explicitEmptyTitle,
   emptyDescription = "Adjust the filters or import records to populate this chart.",
   emptyAction,
-  errorTitle = "Could not load chart data",
+  errorTitle: explicitErrorTitle,
   dataTable,
   showData: controlledShowData,
   defaultShowData = false,
@@ -76,6 +77,10 @@ export function ChartFrame({
   className,
   ...props
 }: ChartFrameProps) {
+  const message = useMessages();
+  const loadingLabel = message("chartFrame.loading", undefined, explicitLoadingLabel);
+  const emptyTitle = explicitEmptyTitle === undefined ? message("chartFrame.empty") : explicitEmptyTitle;
+  const errorTitle = explicitErrorTitle === undefined ? message("chartFrame.error") : explicitErrorTitle;
   const [uncontrolledShowData, setUncontrolledShowData] = useState(defaultShowData);
   const isDataVisible = controlledShowData ?? uncontrolledShowData;
   const tableId = `${useId().replace(/:/g, "")}-table`;
@@ -110,7 +115,7 @@ export function ChartFrame({
                 aria-controls={tableId}
                 onClick={handleToggleData}
               >
-                {isDataVisible ? "Hide data" : "Show data"}
+                {isDataVisible ? message("chart.hideData") : message("chart.showData")}
               </button>
             )}
           </div>
@@ -133,7 +138,7 @@ export function ChartFrame({
 
       {resolvedState === "error" && (
         <Banner tone="danger" title={errorTitle}>
-          {error ?? "Check the data connection and try again."}
+          {error ?? message("chartFrame.retry")}
         </Banner>
       )}
 

@@ -1,4 +1,5 @@
 import { useId, useRef, useState, type ComponentPropsWithRef, type DragEvent, type ReactNode } from "react";
+import { useMessages } from "../../i18n/useMessage";
 import { cx } from "../../util";
 export type DropZoneProps = Omit<ComponentPropsWithRef<"div">, "onSelect"> & {
   /** Primary prompt inside the drop target. */
@@ -45,7 +46,7 @@ function matchesAccept(file: File, accept?: string): boolean {
   });
 }
 export function DropZone({
-  label = "Drop a file here, or click to browse",
+  label: explicitLabel,
   description,
   accept,
   maxSizeBytes,
@@ -56,14 +57,16 @@ export function DropZone({
   className,
   ...props
 }: DropZoneProps) {
+  const message = useMessages();
+  const label = explicitLabel === undefined ? message("dropZone.prompt") : explicitLabel;
   const inputRef = useRef<HTMLInputElement>(null);
   const [dragging, setDragging] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [selectedNames, setSelectedNames] = useState<string[]>([]);
   const id = useId();
   const metaParts: string[] = [];
-  if (accept) metaParts.push(`Accepted: ${accept}`);
-  if (maxSizeBytes) metaParts.push(`Maximum size: ${formatBytes(maxSizeBytes)}`);
+  if (accept) metaParts.push(message("dropZone.accepted", { accept }));
+  if (maxSizeBytes) metaParts.push(message("dropZone.maximumSize", { size: formatBytes(maxSizeBytes) }));
   const metaText = metaParts.join(" · ");
   function handleFileList(list: FileList | null) {
     if (!list || list.length === 0 || disabled) return;
@@ -73,19 +76,19 @@ export function DropZone({
     for (let i = 0; i < allFiles.length; i++) {
       const file = allFiles[i];
       if (!multiple && i > 0) {
-        const msg = `Only a single file can be selected; ${file.name} was rejected.`;
+        const msg = message("dropZone.singleFile", { name: file.name });
         firstError ??= msg;
         onReject?.(msg, file);
         continue;
       }
       if (!matchesAccept(file, accept)) {
-        const msg = `${file.name} does not match accepted formats (${accept}).`;
+        const msg = message("dropZone.invalidFormat", { name: file.name, accept: String(accept) });
         firstError ??= msg;
         onReject?.(msg, file);
         continue;
       }
       if (maxSizeBytes !== undefined && file.size > maxSizeBytes) {
-        const msg = `${file.name} exceeds the ${formatBytes(maxSizeBytes)} size limit.`;
+        const msg = message("dropZone.sizeExceeded", { name: file.name, size: formatBytes(maxSizeBytes) });
         firstError ??= msg;
         onReject?.(msg, file);
         continue;
@@ -159,7 +162,9 @@ export function DropZone({
           </span>
         )}
         {selectedNames.length > 0 && (
-          <span className="kl-drop-zone__selected">Selected: {selectedNames.join(", ")}</span>
+          <span className="kl-drop-zone__selected">
+            {message("dropZone.selected", { names: selectedNames.join(", ") })}
+          </span>
         )}
       </button>
       {error && (

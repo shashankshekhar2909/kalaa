@@ -1,4 +1,5 @@
 import type { ComponentPropsWithRef } from "react";
+import { useMessages } from "../../i18n/useMessage";
 import type { ResumeProjectItem } from "../../schemas/types";
 import { Badge } from "../Badge/Badge";
 import { Card } from "../Card/Card";
@@ -25,6 +26,7 @@ export function ProjectCard({
   className,
   ...props
 }: ProjectCardProps) {
+  const message = useMessages();
   const datePart = startDate ? (
     <span className="kl-project-card__dates">
       <time dateTime={startDate}>{startDate}</time>
@@ -32,7 +34,7 @@ export function ProjectCard({
         <>
           <span> – </span>
           {endDate.toLowerCase() === "present" ? (
-            <span>Present</span>
+            <span>{message("date.present")}</span>
           ) : (
             <time dateTime={endDate}>{endDate}</time>
           )}
@@ -66,7 +68,7 @@ export function ProjectCard({
       {(tags.length > 0 || links.length > 0) && (
         <div className="kl-project-card__footer">
           {tags.length > 0 && (
-            <ul className="kl-project-card__tags" aria-label={`Technologies used in ${name}`}>
+            <ul className="kl-project-card__tags" aria-label={message("projectList.technologies", { name })}>
               {tags.map((tag) => (
                 <li key={tag} className="kl-project-card__tag">
                   <Badge tone="neutral">{tag}</Badge>
@@ -75,7 +77,7 @@ export function ProjectCard({
             </ul>
           )}
           {links.length > 0 && (
-            <ul className="kl-project-card__links" aria-label={`Links for ${name}`}>
+            <ul className="kl-project-card__links" aria-label={message("projectList.links", { name })}>
               {links.map((link) => (
                 <li key={`${link.label}-${link.href}`}>
                   <a className="kl-project-card__link" href={link.href}>
@@ -104,13 +106,15 @@ export type ProjectListProps = ComponentPropsWithRef<"section"> & {
 
 /** Grid or stack of `ProjectCard` blocks with measurable impact numbers, tech tags and external links. */
 export function ProjectList({
-  heading = "Projects",
+  heading: explicitHeading,
   items,
   columns = 2,
   headingLevel = 2,
   className,
   ...props
 }: ProjectListProps) {
+  const message = useMessages();
+  const heading = message("projectList.heading", undefined, explicitHeading);
   const Heading = `h${headingLevel}` as "h2" | "h3";
   const cardLevel = (headingLevel + 1) as 3 | 4;
   return (

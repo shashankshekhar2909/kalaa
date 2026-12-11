@@ -1,4 +1,5 @@
 import type { ComponentPropsWithRef } from "react";
+import { useMessages } from "../../i18n/useMessage";
 import type { LandingFaqItem } from "../../schemas/types";
 import { SectionHeader } from "../SectionHeader/SectionHeader";
 import { cx } from "../../util";
@@ -18,7 +19,7 @@ export type FAQProps = ComponentPropsWithRef<"section"> & {
 
 /** Frequently asked questions block built on native `<details>` and `<summary>` so it works without JavaScript. */
 export function FAQ({
-  heading = "Frequently asked questions",
+  heading: explicitHeading,
   description,
   items,
   defaultOpenAll = false,
@@ -26,6 +27,8 @@ export function FAQ({
   className,
   ...props
 }: FAQProps) {
+  const message = useMessages();
+  const heading = message("faq.heading", undefined, explicitHeading);
   return (
     <section {...props} className={cx("kl-faq", className)}>
       {heading && <SectionHeader title={heading} description={description} headingLevel={headingLevel} />}

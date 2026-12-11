@@ -1,4 +1,5 @@
 import type { ComponentPropsWithRef } from "react";
+import { useMessages } from "../../i18n/useMessage";
 import type { PortfolioData } from "../../schemas/types";
 import { CaseStudyCard } from "../CaseStudyCard/CaseStudyCard";
 import { ContactCard } from "../ContactCard/ContactCard";
@@ -23,6 +24,7 @@ export type PortfolioPageProps = ComponentPropsWithRef<"div"> & {
  * Includes semantic `<header>`, `<nav>`, `<main>` and `<footer>` landmarks and strict `h1` -> `h2` -> `h3` heading order.
  */
 export function PortfolioPage({ data, className, ...props }: PortfolioPageProps) {
+  const message = useMessages();
   const {
     navigation = [],
     profile,
@@ -49,7 +51,7 @@ export function PortfolioPage({ data, className, ...props }: PortfolioPageProps)
           </div>
         </div>
         {navigation.length > 0 && (
-          <nav aria-label="Primary portfolio navigation">
+          <nav aria-label={message("portfolioPage.navigation")}>
             <ul className="kl-portfolio-page__nav">
               {navigation.map((item) => (
                 <li key={`${item.label}-${item.href}`}>
@@ -68,8 +70,8 @@ export function PortfolioPage({ data, className, ...props }: PortfolioPageProps)
 
         <section id="case-studies" className="kl-portfolio-page__section">
           <SectionHeader
-            title="Case studies"
-            description="Selected architecture and design-system engagements with measured outcomes."
+            title={message("portfolioPage.caseStudies")}
+            description={message("portfolioPage.caseStudiesDescription")}
             headingLevel={2}
           />
           <div className="kl-portfolio-page__grid">
@@ -81,23 +83,25 @@ export function PortfolioPage({ data, className, ...props }: PortfolioPageProps)
 
         {projects.length > 0 && (
           <div id="projects">
-            <ProjectList heading="Open-source & product projects" items={projects} headingLevel={2} />
+            <ProjectList heading={message("portfolioPage.projects")} items={projects} headingLevel={2} />
           </div>
         )}
 
         {timeline.length > 0 && (
           <div id="timeline">
-            <Timeline heading="Career timeline" items={timeline} headingLevel={2} />
+            <Timeline heading={message("portfolioPage.timeline")} items={timeline} headingLevel={2} />
           </div>
         )}
 
-        {skills.length > 0 && <SkillGroups heading="Technical skills" groups={skills} headingLevel={2} />}
+        {skills.length > 0 && (
+          <SkillGroups heading={message("portfolioPage.skills")} groups={skills} headingLevel={2} />
+        )}
 
         {testimonials.length > 0 && (
           <section className="kl-portfolio-page__section">
             <SectionHeader
-              title="Endorsements"
-              description="Feedback from engineering leaders and partner teams."
+              title={message("portfolioPage.endorsements")}
+              description={message("portfolioPage.endorsementsDescription")}
               headingLevel={2}
             />
             <div className="kl-portfolio-page__grid">
@@ -108,7 +112,9 @@ export function PortfolioPage({ data, className, ...props }: PortfolioPageProps)
           </section>
         )}
 
-        {links.length > 0 && <LinkList heading="Writing & publications" items={links} headingLevel={2} />}
+        {links.length > 0 && (
+          <LinkList heading={message("portfolioPage.writing")} items={links} headingLevel={2} />
+        )}
 
         <div id="contact">
           <ContactCard {...contact} headingLevel={2} />

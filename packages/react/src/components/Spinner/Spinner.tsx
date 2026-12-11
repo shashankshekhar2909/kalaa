@@ -1,4 +1,5 @@
 import type { ComponentPropsWithRef } from "react";
+import { useMessage } from "../../i18n/useMessage";
 import { cx } from "../../util";
 export type SpinnerSize = "sm" | "md" | "lg";
 export type SpinnerProps = Omit<ComponentPropsWithRef<"span">, "children"> & {
@@ -11,11 +12,12 @@ export type SpinnerProps = Omit<ComponentPropsWithRef<"span">, "children"> & {
 };
 export function Spinner({
   size = "md",
-  label = "Loading",
+  label: explicitLabel,
   decorative = false,
   className,
   ...props
 }: SpinnerProps) {
+  const label = useMessage("spinner.loading", undefined, explicitLabel);
   return (
     <span
       {...props}

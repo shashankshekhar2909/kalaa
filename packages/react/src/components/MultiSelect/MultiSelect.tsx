@@ -1,5 +1,6 @@
 import { Combobox as BaseCombobox } from "@base-ui/react/combobox";
 import { useMemo, type ComponentPropsWithRef } from "react";
+import { useMessages } from "../../i18n/useMessage";
 import { cx } from "../../util";
 export interface MultiSelectOption {
   value: string;
@@ -28,8 +29,8 @@ export function MultiSelect({
   value,
   defaultValue = [],
   onValueChange,
-  placeholder = "Filter and select…",
-  emptyMessage = "No matching options",
+  placeholder: explicitPlaceholder,
+  emptyMessage: explicitEmptyMessage,
   invalid,
   disabled,
   name,
@@ -37,6 +38,9 @@ export function MultiSelect({
   className,
   ...props
 }: MultiSelectProps) {
+  const message = useMessages();
+  const placeholder = message("multiSelect.placeholder", undefined, explicitPlaceholder);
+  const emptyMessage = message("options.empty", undefined, explicitEmptyMessage);
   const collection = useMemo(
     () =>
       BaseCombobox.createItems(options, {
@@ -74,7 +78,7 @@ export function MultiSelect({
                   <span className="kl-multi-select__chip-label">{chipLabel}</span>
                   <BaseCombobox.ChipRemove
                     className="kl-multi-select__chip-remove"
-                    aria-label={`Remove ${chipLabel}`}
+                    aria-label={message("multiSelect.remove", { label: chipLabel })}
                   >
                     ×
                   </BaseCombobox.ChipRemove>

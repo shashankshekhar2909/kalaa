@@ -1,4 +1,5 @@
 import type { ComponentPropsWithRef, ReactNode } from "react";
+import { useMessage } from "../../i18n/useMessage";
 import { Meter } from "../Meter/Meter";
 import { cx } from "../../util";
 
@@ -16,11 +17,12 @@ export function SuggestionReview({
   source,
   score,
   alternatives = [],
-  alternativesLabel = "Ranked alternatives",
+  alternativesLabel: explicitAlternativesLabel,
   actions,
   className,
   ...props
 }: SuggestionReviewProps) {
+  const alternativesLabel = useMessage("suggestionReview.alternatives", undefined, explicitAlternativesLabel);
   return (
     <div {...props} className={cx("kl-suggestion-review", className)}>
       <div className="kl-suggestion-review__proposal">{proposal}</div>

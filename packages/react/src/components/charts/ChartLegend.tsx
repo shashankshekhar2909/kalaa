@@ -1,4 +1,5 @@
 import { useId, type ComponentPropsWithRef, type ReactNode } from "react";
+import { useMessage } from "../../i18n/useMessage";
 import { cx } from "../../util";
 import { ChartMarker, ChartPatternDefs, chartColor } from "./scales";
 
@@ -25,10 +26,11 @@ export type ChartLegendProps = ComponentPropsWithRef<"ul"> & {
 export function ChartLegend({
   items,
   symbol = "swatch",
-  "aria-label": ariaLabel = "Chart legend",
+  "aria-label": explicitAriaLabel,
   className,
   ...props
 }: ChartLegendProps) {
+  const ariaLabel = useMessage("chart.legend", undefined, explicitAriaLabel);
   const uid = useId().replace(/:/g, "");
   if (items.length === 0) return null;
   return (

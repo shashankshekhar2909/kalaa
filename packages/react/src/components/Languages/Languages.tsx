@@ -1,4 +1,5 @@
 import type { ComponentPropsWithRef } from "react";
+import { useMessage } from "../../i18n/useMessage";
 import type { LanguageProficiencyLevel, ResumeLanguageItem } from "../../schemas/types";
 import { Badge, type BadgeTone } from "../Badge/Badge";
 import { cx } from "../../util";
@@ -21,12 +22,13 @@ export type LanguagesProps = ComponentPropsWithRef<"section"> & {
 
 /** Spoken and written language proficiency block using Kalaa `Badge` tones. */
 export function Languages({
-  heading = "Languages",
+  heading: explicitHeading,
   items,
   headingLevel = 2,
   className,
   ...props
 }: LanguagesProps) {
+  const heading = useMessage("languages.heading", undefined, explicitHeading);
   const Heading = `h${headingLevel}` as "h2" | "h3";
   return (
     <section {...props} className={cx("kl-languages", className)}>

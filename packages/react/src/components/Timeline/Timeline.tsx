@@ -1,4 +1,5 @@
 import type { ComponentPropsWithRef } from "react";
+import { useMessages } from "../../i18n/useMessage";
 import type { PortfolioTimelineItem } from "../../schemas/types";
 import { Badge } from "../Badge/Badge";
 import { cx } from "../../util";
@@ -14,12 +15,14 @@ export type TimelineProps = ComponentPropsWithRef<"section"> & {
 
 /** Ordered chronological timeline of career or project milestones with `<time>` dates and status badges. */
 export function Timeline({
-  heading = "Timeline",
+  heading: explicitHeading,
   items,
   headingLevel = 2,
   className,
   ...props
 }: TimelineProps) {
+  const message = useMessages();
+  const heading = message("timeline.heading", undefined, explicitHeading);
   const Heading = `h${headingLevel}` as "h2" | "h3";
   const ItemHeading = `h${headingLevel + 1}` as "h3" | "h4";
   return (
@@ -45,7 +48,7 @@ export function Timeline({
                         <>
                           <span> – </span>
                           {isPresent ? (
-                            <span>Present</span>
+                            <span>{message("date.present")}</span>
                           ) : (
                             <time dateTime={item.endDate}>{item.endDate}</time>
                           )}

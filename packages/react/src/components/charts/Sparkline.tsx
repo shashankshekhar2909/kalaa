@@ -1,4 +1,5 @@
 import type { ComponentPropsWithRef } from "react";
+import { useMessages } from "../../i18n/useMessage";
 import { cx } from "../../util";
 import { formatChartNumber } from "./scales";
 
@@ -36,6 +37,7 @@ export function Sparkline({
   className,
   ...props
 }: SparklineProps) {
+  const message = useMessages();
   const safe = data.length > 0 ? data : [0];
   const min = Math.min(...safe);
   const max = Math.max(...safe);
@@ -61,7 +63,15 @@ export function Sparkline({
       : "";
 
   const direction = last > first ? "up" : last < first ? "down" : "flat";
-  const summary = `${label}: ${safe.length} points, trending ${direction} from ${formatValue(first)} to ${formatValue(last)} (min ${formatValue(min)}, max ${formatValue(max)}).`;
+  const summary = message("sparkline.summary", {
+    label,
+    count: safe.length,
+    direction: message(`sparkline.${direction}`),
+    first: formatValue(first),
+    last: formatValue(last),
+    min: formatValue(min),
+    max: formatValue(max),
+  });
   const strokeColor = `var(--kalaa-${tone})`;
 
   return (

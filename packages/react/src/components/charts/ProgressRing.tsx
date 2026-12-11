@@ -1,4 +1,5 @@
 import type { ComponentPropsWithRef, ReactNode } from "react";
+import { useMessages } from "../../i18n/useMessage";
 import { cx } from "../../util";
 
 export type ProgressRingTone =
@@ -41,6 +42,7 @@ export function ProgressRing({
   className,
   ...props
 }: ProgressRingProps) {
+  const message = useMessages();
   const diameter = typeof size === "number" ? size : SIZE_MAP[size];
   const safeMax = max > 0 ? max : 100;
   const clamped = Math.max(0, Math.min(safeMax, Number.isFinite(value) ? value : 0));
@@ -49,7 +51,7 @@ export function ProgressRing({
   const radius = Math.max(4, center - strokeWidth);
   const circumference = 2 * Math.PI * radius;
   const dashOffset = circumference * (1 - clamped / safeMax);
-  const summary = `${label}: ${pct}% (${clamped} of ${safeMax}).`;
+  const summary = message("progressRing.summary", { label, percent: pct, value: clamped, max: safeMax });
   const centerText = displayValue ?? `${pct}%`;
 
   return (

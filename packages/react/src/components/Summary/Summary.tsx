@@ -1,4 +1,5 @@
 import type { ComponentPropsWithRef } from "react";
+import { useMessage } from "../../i18n/useMessage";
 import { cx } from "../../util";
 
 export type SummaryProps = ComponentPropsWithRef<"section"> & {
@@ -14,13 +15,14 @@ export type SummaryProps = ComponentPropsWithRef<"section"> & {
 
 /** Executive summary block for a resume with a lead paragraph and optional factual highlights. */
 export function Summary({
-  heading = "Summary",
+  heading: explicitHeading,
   text,
   highlights = [],
   headingLevel = 2,
   className,
   ...props
 }: SummaryProps) {
+  const heading = useMessage("summary.heading", undefined, explicitHeading);
   const Heading = `h${headingLevel}` as "h2" | "h3";
   return (
     <section {...props} className={cx("kl-summary", className)}>

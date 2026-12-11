@@ -1,4 +1,5 @@
 import type { ComponentPropsWithRef } from "react";
+import { useMessages } from "../../i18n/useMessage";
 import { Button } from "../Button/Button";
 import { cx } from "../../util";
 
@@ -13,20 +14,23 @@ export type PaginationProps = Omit<ComponentPropsWithRef<"nav">, "children"> & {
   formatPage?: (page: number, pageCount: number) => string;
 };
 
-const defaultFormatPage = (page: number, pageCount: number) => `Page ${page} of ${pageCount}`;
-
 export function Pagination({
   page,
   pageCount,
   onPageChange,
-  previousLabel = "Previous",
-  nextLabel = "Next",
-  emptyLabel = "No pages",
-  formatPage = defaultFormatPage,
+  previousLabel: explicitPreviousLabel,
+  nextLabel: explicitNextLabel,
+  emptyLabel: explicitEmptyLabel,
+  formatPage,
   className,
-  "aria-label": label = "Pagination",
+  "aria-label": explicitLabel,
   ...props
 }: PaginationProps) {
+  const message = useMessages();
+  const previousLabel = message("pagination.previous", undefined, explicitPreviousLabel);
+  const nextLabel = message("pagination.next", undefined, explicitNextLabel);
+  const emptyLabel = message("pagination.empty", undefined, explicitEmptyLabel);
+  const label = message("pagination.label", undefined, explicitLabel);
   const current = pageCount > 0 ? Math.max(1, Math.min(page, pageCount)) : 0;
 
   return (
@@ -34,7 +38,13 @@ export function Pagination({
       <Button size="sm" disabled={current <= 1} onClick={() => onPageChange(current - 1)}>
         {previousLabel}
       </Button>
-      <span role="status">{current === 0 ? emptyLabel : formatPage(current, pageCount)}</span>
+      <span role="status">
+        {current === 0
+          ? emptyLabel
+          : formatPage
+            ? formatPage(current, pageCount)
+            : message("pagination.page", { page: current, pageCount })}
+      </span>
       <Button
         size="sm"
         disabled={current === 0 || current >= pageCount}

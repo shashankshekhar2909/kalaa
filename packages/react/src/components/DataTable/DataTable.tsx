@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState, type ReactNode } from "react";
+import { useMessages } from "../../i18n/useMessage";
 import { Banner } from "../Banner/Banner";
 import { Button } from "../Button/Button";
 import { Table, TableSortHeader } from "../Table/Table";
@@ -39,8 +40,10 @@ export function DataTable<Row>({
   onCreate,
   onUpdate,
   onDelete,
-  emptyMessage = "No records",
+  emptyMessage: explicitEmptyMessage,
 }: DataTableProps<Row>) {
+  const message = useMessages();
+  const emptyMessage = message("dataTable.empty", undefined, explicitEmptyMessage);
   const [sort, setSort] = useState<{ id: string; direction: "ascending" | "descending" }>();
   const [edit, setEdit] = useState<Edit<Row>>();
   const editRow = useRef<HTMLTableRowElement>(null);
@@ -84,7 +87,7 @@ export function DataTable<Row>({
       if (edit.kind === "delete") await onDelete(edit.id);
       changeEdit();
     } catch (cause) {
-      setError(cause instanceof Error && cause.message ? cause.message : "Couldn’t save the change.");
+      setError(cause instanceof Error && cause.message ? cause.message : message("dataTable.saveError"));
     } finally {
       submitting.current = false;
       setPending(false);
@@ -104,10 +107,10 @@ export function DataTable<Row>({
         <td>
           <div className="kl-data-table__actions">
             <Button size="sm" variant="primary" loading={pending} onClick={() => void submit()}>
-              Save
+              {message("dataTable.save")}
             </Button>
             <Button size="sm" disabled={pending} onClick={() => changeEdit()}>
-              Cancel
+              {message("dataTable.cancel")}
             </Button>
           </div>
         </td>
@@ -123,7 +126,7 @@ export function DataTable<Row>({
           disabled={!!edit}
           onClick={() => changeEdit({ kind: "create", draft: newRow() })}
         >
-          Add record
+          {message("dataTable.add")}
         </Button>
       </div>
       {error && <Banner tone="danger">{error}</Banner>}
@@ -151,7 +154,7 @@ export function DataTable<Row>({
                 </th>
               ),
             )}
-            <th scope="col">Actions</th>
+            <th scope="col">{message("dataTable.actions")}</th>
           </tr>
         </thead>
         <tbody>
@@ -174,39 +177,41 @@ export function DataTable<Row>({
                 <td>
                   {current?.kind === "delete" ? (
                     <>
-                      <p className="kl-data-table__confirmation">Delete {label}?</p>
+                      <p className="kl-data-table__confirmation">
+                        {message("dataTable.confirmDelete", { label })}
+                      </p>
                       <div className="kl-data-table__actions">
                         <Button
-                          aria-label={`Confirm delete ${label}`}
+                          aria-label={message("dataTable.confirmDeleteLabel", { label })}
                           size="sm"
                           variant="danger"
                           loading={pending}
                           onClick={() => void submit()}
                         >
-                          Delete
+                          {message("dataTable.delete")}
                         </Button>
                         <Button size="sm" disabled={pending} onClick={() => changeEdit()}>
-                          Cancel
+                          {message("dataTable.cancel")}
                         </Button>
                       </div>
                     </>
                   ) : (
                     <div className="kl-data-table__actions">
                       <Button
-                        aria-label={`Edit ${label}`}
+                        aria-label={message("dataTable.editLabel", { label })}
                         size="sm"
                         disabled={!!edit}
                         onClick={() => changeEdit({ kind: "update", id, draft: row })}
                       >
-                        Edit
+                        {message("dataTable.edit")}
                       </Button>
                       <Button
-                        aria-label={`Delete ${label}`}
+                        aria-label={message("dataTable.deleteLabel", { label })}
                         size="sm"
                         disabled={!!edit}
                         onClick={() => changeEdit({ kind: "delete", id })}
                       >
-                        Delete
+                        {message("dataTable.delete")}
                       </Button>
                     </div>
                   )}

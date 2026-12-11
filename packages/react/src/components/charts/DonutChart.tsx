@@ -6,6 +6,7 @@ import {
   type KeyboardEvent,
   type ReactNode,
 } from "react";
+import { useMessages } from "../../i18n/useMessage";
 import { cx } from "../../util";
 import { Table } from "../Table/Table";
 import { ChartLegend } from "./ChartLegend";
@@ -85,8 +86,8 @@ function annularSectorPath(
 
 export function DonutChart({
   data,
-  label = "Donut chart",
-  centerLabel = "Total",
+  label: explicitLabel,
+  centerLabel: explicitCenterLabel,
   centerValue,
   showLegend = true,
   showDirectLabels = true,
@@ -99,6 +100,9 @@ export function DonutChart({
   className,
   ...props
 }: DonutChartProps) {
+  const message = useMessages();
+  const label = message("donutChart.label", undefined, explicitLabel);
+  const centerLabel = explicitCenterLabel === undefined ? message("donutChart.total") : explicitCenterLabel;
   const [showData, setShowData] = useState(defaultShowData);
   const [activeIndex, setActiveIndex] = useState<number | null>(null);
   const [pinnedIndex, setPinnedIndex] = useState<number | null>(null);
@@ -117,12 +121,13 @@ export function DonutChart({
         ...data.slice(0, MAX_SLICES - 1),
         {
           id: "other",
-          label: "Other",
+          label: message("donutChart.other"),
           value: data.slice(MAX_SLICES - 1).reduce((s, d) => s + Math.max(0, d.value), 0),
         },
       ];
 
-  const safeData = normalized.length > 0 ? normalized : [{ id: "empty", label: "No data", value: 0 }];
+  const safeData =
+    normalized.length > 0 ? normalized : [{ id: "empty", label: message("chart.noData"), value: 0 }];
   const total = safeData.reduce((sum, item) => sum + Math.max(0, item.value), 0);
   const resolvedCenter = centerValue ?? formatValue(total);
 
@@ -172,9 +177,16 @@ export function DonutChart({
     };
   });
 
-  const summary = `${label} (total ${formatValue(total)}, ${slices.length} slices): ${slices
-    .map((s) => `${s.label} ${formatValue(s.val)} (${s.pct}%)`)
-    .join(", ")}.`;
+  const summary = message("donutChart.summary", {
+    label,
+    total: formatValue(total),
+    count: slices.length,
+    slices: slices
+      .map((s) =>
+        message("donutChart.summarySlice", { slice: s.label, value: formatValue(s.val), percent: s.pct }),
+      )
+      .join(", "),
+  });
 
   const activeFocusIndex = slices.length > 0 ? Math.min(focusedIndex, slices.length - 1) : 0;
 
@@ -220,7 +232,7 @@ export function DonutChart({
             aria-controls={tableId}
             onClick={() => setShowData((prev) => !prev)}
           >
-            {showData ? "Hide data" : "Show data"}
+            {showData ? message("chart.hideData") : message("chart.showData")}
           </button>
         </div>
       )}
@@ -228,7 +240,7 @@ export function DonutChart({
       <div className="kl-donut-chart__layout">
         <div className="kl-chart__stage" style={{ inlineSize: svgW, maxInlineSize: "100%" }}>
           <span id={instructionsId} className="kl-chart__sr-only">
-            Use arrow keys to navigate slices, Enter or Space to pin the tooltip, and Escape to dismiss.
+            {message("donutChart.instructions")}
           </span>
           <svg
             role="img"
@@ -290,7 +302,11 @@ export function DonutChart({
             )}
           </svg>
 
-          <div className="kl-chart__overlay" role="group" aria-label={`${label} slices`}>
+          <div
+            className="kl-chart__overlay"
+            role="group"
+            aria-label={message("donutChart.slices", { label })}
+          >
             {slices.map((s, idx) => {
               const xPct = (s.centroid.x / svgW) * 100;
               const yPct = (s.centroid.y / svgH) * 100;
@@ -307,7 +323,11 @@ export function DonutChart({
                   aria-pressed={isThisPinned}
                   aria-describedby={isThisActive ? `${tooltipId} ${instructionsId}` : instructionsId}
                   className="kl-chart__hit kl-chart__hit--point"
-                  aria-label={`${s.label}: ${formatValue(s.val)} (${s.pct}%)`}
+                  aria-label={message("donutChart.point", {
+                    slice: s.label,
+                    value: formatValue(s.val),
+                    percent: s.pct,
+                  })}
                   style={{ left: `${xPct}%`, top: `${yPct}%` }}
                   onFocus={() => {
                     setFocusedIndex(idx);
@@ -381,12 +401,12 @@ export function DonutChart({
 
       <div id={tableId} hidden={!showData}>
         {showData && (
-          <Table caption={`${label} data`}>
+          <Table caption={message("chart.data", { label })}>
             <thead>
               <tr>
-                <th scope="col">Slice</th>
-                <th scope="col">Value</th>
-                <th scope="col">Share</th>
+                <th scope="col">{message("donutChart.slice")}</th>
+                <th scope="col">{message("chart.value")}</th>
+                <th scope="col">{message("donutChart.share")}</th>
               </tr>
             </thead>
             <tbody>
@@ -394,7 +414,7 @@ export function DonutChart({
                 <tr key={row.key}>
                   <th scope="row">
                     {row.label}
-                    {row.groupedInOther ? " (grouped in Other)" : ""}
+                    {row.groupedInOther ? message("donutChart.grouped") : ""}
                   </th>
                   <td>{formatValue(row.val)}</td>
                   <td>{row.pct}%</td>

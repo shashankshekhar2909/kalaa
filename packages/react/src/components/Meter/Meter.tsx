@@ -1,4 +1,5 @@
 import type { ComponentPropsWithRef } from "react";
+import { useMessage } from "../../i18n/useMessage";
 import { cx } from "../../util";
 
 export type MeterProps = Omit<ComponentPropsWithRef<"div">, "children"> & {
@@ -8,7 +9,14 @@ export type MeterProps = Omit<ComponentPropsWithRef<"div">, "children"> & {
   unavailableLabel?: string;
 };
 
-export function Meter({ label, value, unavailableLabel = "Unavailable", className, ...props }: MeterProps) {
+export function Meter({
+  label,
+  value,
+  unavailableLabel: explicitUnavailableLabel,
+  className,
+  ...props
+}: MeterProps) {
+  const unavailableLabel = useMessage("meter.unavailable", undefined, explicitUnavailableLabel);
   const available = typeof value === "number" && value >= 0 && value <= 100;
   return (
     <div {...props} className={cx("kl-meter", className)}>

@@ -94,7 +94,7 @@ import { ResumeHeader } from "@kalaa/react";
 Executive summary block with a section heading, concise narrative paragraph and optional bulleted highlights.
 
 Props:
-- `heading` (`string`, optional, default: "Summary") — Section heading text (default "Summary").
+- `heading` (`string`, optional) — Section heading text (default "Summary").
 - `text` (`string`, required) — Primary summary paragraph.
 - `highlights` (`string[]`, optional, default: []) — Optional factual highlights shown as a bulleted list.
 - `headingLevel` (`2 | 3`, optional, default: 2) — Heading level (default 2).
@@ -114,7 +114,7 @@ import { Summary } from "@kalaa/react";
 Chronological work history block composed of `ExperienceItem` entries with role, organisation, semantic `<time>` dates, outcome bullets and technology `Badge` tags.
 
 Props:
-- `heading` (`string`, optional, default: "Experience") — Section heading (default "Experience").
+- `heading` (`string`, optional) — Section heading (default "Experience").
 - `items` (`ResumeExperienceItem[]`, required) — Chronological experience entries.
 - `headingLevel` (`2 | 3`, optional, default: 2) — Section heading level (default 2; items render one level deeper).
 
@@ -174,7 +174,7 @@ import { ExperienceList } from "@kalaa/react";
 Academic qualifications block showing degrees, institutions, graduation `<time>` dates, thesis notes and honours badges.
 
 Props:
-- `heading` (`string`, optional, default: "Education") — Section heading (default "Education").
+- `heading` (`string`, optional) — Section heading (default "Education").
 - `items` (`ResumeEducationItem[]`, required) — Academic credentials list.
 - `headingLevel` (`2 | 3`, optional, default: 2) — Section heading level (default 2; degree titles render one level deeper).
 
@@ -200,7 +200,7 @@ import { EducationList } from "@kalaa/react";
 Categorised skill groups rendered inside a semantic `<dl>` with Kalaa `Badge` items. Supports responsive `"grid"` or narrow `"stacked"` sidebar layouts.
 
 Props:
-- `heading` (`string`, optional, default: "Skills") — Section heading (default "Skills").
+- `heading` (`string`, optional) — Section heading (default "Skills").
 - `groups` (`ResumeSkillGroup[]`, required) — Categorised skill groups.
 - `layout` (`"grid" | "stacked"`, optional, default: "grid") — Visual arrangement: "grid" (default) or "stacked" for narrow sidebars.
 - `headingLevel` (`2 | 3`, optional, default: 2) — Section heading level (default 2).
@@ -221,7 +221,7 @@ import { SkillGroups } from "@kalaa/react";
 Grid or stack of `ProjectCard` blocks built on Kalaa `Card`, `KeyValue` and `Badge` with impact numbers, technology tags and links.
 
 Props:
-- `heading` (`string`, optional, default: "Projects") — Section heading (default "Projects").
+- `heading` (`string`, optional) — Section heading (default "Projects").
 - `items` (`ResumeProjectItem[]`, required) — Project entries to render.
 - `columns` (`1 | 2`, optional, default: 2) — Number of columns on wide screens (default 2).
 - `headingLevel` (`2 | 3`, optional, default: 2) — Section heading level (default 2; project titles render one level deeper).
@@ -280,7 +280,7 @@ import { ProjectList } from "@kalaa/react";
 Professional certifications block with issuer name, `<time>` dates, optional verification link and credential ID `Badge`.
 
 Props:
-- `heading` (`string`, optional, default: "Certifications") — Section heading (default "Certifications").
+- `heading` (`string`, optional) — Section heading (default "Certifications").
 - `items` (`ResumeCertificationItem[]`, required) — Certification entries.
 - `headingLevel` (`2 | 3`, optional, default: 2) — Section heading level (default 2).
 
@@ -305,7 +305,7 @@ import { Certifications } from "@kalaa/react";
 Spoken and written languages block pairing each language name with a proficiency `Badge`.
 
 Props:
-- `heading` (`string`, optional, default: "Languages") — Section heading (default "Languages").
+- `heading` (`string`, optional) — Section heading (default "Languages").
 - `items` (`ResumeLanguageItem[]`, required) — Spoken or written languages with proficiency labels.
 - `headingLevel` (`2 | 3`, optional, default: 2) — Section heading level (default 2).
 
@@ -326,7 +326,7 @@ import { Languages } from "@kalaa/react";
 Honours, awards and peer-reviewed publications list (`Awards` and `Publications`) with `<time>` dates, issuer details and category `Badge`.
 
 Props:
-- `heading` (`string`, optional, default: "Awards & publications") — Section heading (default "Awards & publications").
+- `heading` (`string`, optional) — Section heading (default "Awards & publications").
 - `items` (`ResumeAwardItem[]`, required) — Award and publication entries.
 - `headingLevel` (`2 | 3`, optional, default: 2) — Section heading level (default 2; entry titles render one level deeper).
 
@@ -351,7 +351,7 @@ import { Awards } from "@kalaa/react";
 Honours, awards and peer-reviewed publications list (`Awards` and `Publications`) with `<time>` dates, issuer details and category `Badge`.
 
 Props:
-- `heading` (`string`, optional, default: "Publications") — Section heading (default "Awards & publications").
+- `heading` (`string`, optional) — Section heading (default "Awards & publications").
 - `items` (`ResumeAwardItem[]`, required) — Award and publication entries.
 - `headingLevel` (`2 | 3`, optional) — Section heading level (default 2; entry titles render one level deeper).
 
@@ -416,7 +416,7 @@ Props:
 - `metrics` (`ResumeProjectImpact[]`, optional, default: []) — Quantified impact metrics.
 - `tags` (`string[]`, optional, default: []) — Domain or technology tags.
 - `href` (`string`, optional) — Link to full write-up.
-- `ctaLabel` (`string`, optional, default: "Read case study") — Link button label.
+- `ctaLabel` (`string`, optional) — Link button label.
 - `headingLevel` (`2 | 3 | 4`, optional, default: 2) — Heading level for the case study title (default 2 when standalone, 3 inside a section).
 
 Example:
@@ -437,7 +437,7 @@ import { CaseStudyCard } from "@kalaa/react";
 Chronological milestone list rendered as a semantic `<ol>` with `<time>` dates, role/project titles, subtitles and `Badge` tags.
 
 Props:
-- `heading` (`string`, optional, default: "Timeline") — Optional section heading (default "Timeline").
+- `heading` (`string`, optional) — Optional section heading (default "Timeline").
 - `items` (`PortfolioTimelineItem[]`, required) — Chronological milestones.
 - `headingLevel` (`2 | 3`, optional, default: 2) — Section heading level (default 2; milestone titles render one level deeper).
 
@@ -487,14 +487,14 @@ import { TestimonialCard } from "@kalaa/react";
 Direct contact card built on Kalaa `Card`, `KeyValue`, `Badge` and `ButtonLink` with email, location, response time and a primary `mailto:` action.
 
 Props:
-- `title` (`string`, optional, default: "Get in touch") — Heading for the contact card.
+- `title` (`string`, optional) — Heading for the contact card.
 - `description` (`string`, optional) — Invitation copy below the heading.
 - `email` (`string`, required) — Contact email address.
 - `phone` (`string`, optional) — Optional phone number.
 - `location` (`string`, optional) — City, country or timezone.
 - `availability` (`string`, optional) — Current availability window.
 - `responseTime` (`string`, optional) — Typical response time.
-- `ctaLabel` (`string`, optional, default: "Send email") — Primary email button label.
+- `ctaLabel` (`string`, optional) — Primary email button label.
 - `links` (`ResumeContactLink[]`, optional, default: []) — Additional profile links.
 - `headingLevel` (`2 | 3 | 4`, optional, default: 2) — Heading level for the card title (default 2).
 
@@ -643,7 +643,7 @@ import { CTA } from "@kalaa/react";
 Frequently asked questions block built on native HTML `<details>` and `<summary>` elements so disclosures work without client-side JavaScript.
 
 Props:
-- `heading` (`string`, optional, default: "Frequently asked questions") — Section heading (default "Frequently asked questions").
+- `heading` (`string`, optional) — Section heading (default "Frequently asked questions").
 - `description` (`string`, optional) — Optional supporting description.
 - `items` (`LandingFaqItem[]`, required) — Question and answer pairs rendered as native `<details>` disclosures.
 - `defaultOpenAll` (`boolean`, optional, default: false) — Opens all items by default (also ensures full answer visibility when printing).
@@ -798,9 +798,9 @@ Compare an original value with a proposed value. Panels stack when their contain
 Props:
 - `original` (`ReactNode`, required)
 - `proposed` (`ReactNode`, required)
-- `originalLabel` (`string`, optional, default: "Original")
-- `proposedLabel` (`string`, optional, default: "Proposed")
-- `emptyLabel` (`string`, optional, default: "No value")
+- `originalLabel` (`string`, optional)
+- `proposedLabel` (`string`, optional)
+- `emptyLabel` (`string`, optional)
 
 Example:
 ```tsx
@@ -924,7 +924,7 @@ Props:
 - `value` (`string`, optional) — Controlled value.
 - `defaultValue` (`string`, optional) — Initial value when uncontrolled.
 - `onValueChange` (`(value: string | null) => void`, optional) — Called with the new value.
-- `placeholder` (`string`, optional, default: "Select an option") — Text shown when nothing is selected.
+- `placeholder` (`string`, optional) — Text shown when nothing is selected.
 - `size` (`"sm" | "md"`, optional, default: "md") — Height: sm 30px, md 36px (default).
 - `invalid` (`boolean`, optional) — Shows the danger border and sets `aria-invalid`.
 - `name` (`string`, optional) — Form field name.
@@ -1116,7 +1116,7 @@ Props:
 - `onCreate` (`(row: Row) => void | Promise<void>`, required)
 - `onUpdate` (`(id: string, row: Row) => void | Promise<void>`, required)
 - `onDelete` (`(id: string) => void | Promise<void>`, required)
-- `emptyMessage` (`string`, optional, default: "No records")
+- `emptyMessage` (`string`, optional)
 
 Example:
 ```tsx
@@ -1133,10 +1133,10 @@ Props:
 - `page` (`number`, required) — Current page, starting at 1.
 - `pageCount` (`number`, required)
 - `onPageChange` (`(page: number) => void`, required)
-- `previousLabel` (`string`, optional, default: "Previous")
-- `nextLabel` (`string`, optional, default: "Next")
-- `emptyLabel` (`string`, optional, default: "No pages")
-- `formatPage` (`(page: number, pageCount: number) => string`, optional, default: defaultFormatPage)
+- `previousLabel` (`string`, optional)
+- `nextLabel` (`string`, optional)
+- `emptyLabel` (`string`, optional)
+- `formatPage` (`(page: number, pageCount: number) => string`, optional)
 
 Example:
 ```tsx
@@ -1166,7 +1166,7 @@ Meter component in @kalaa/react.
 Props:
 - `label` (`string`, required)
 - `value` (`number | null`, optional) — Score from 0 to 100. A missing or invalid score is shown as unavailable.
-- `unavailableLabel` (`string`, optional, default: "Unavailable")
+- `unavailableLabel` (`string`, optional)
 
 Example:
 ```tsx
@@ -1184,7 +1184,7 @@ Props:
 - `source` (`ReactNode`, optional)
 - `score` (`{ label: string; value?: number | null }`, optional)
 - `alternatives` (`readonly { id: string; label: ReactNode }[]`, optional, default: [])
-- `alternativesLabel` (`string`, optional, default: "Ranked alternatives")
+- `alternativesLabel` (`string`, optional)
 - `actions` (`ReactNode`, optional)
 
 Example:
@@ -1217,7 +1217,7 @@ Monospace code with a Copy button. If the clipboard is unavailable it says to se
 
 Props:
 - `code` (`string`, required) — The code to show and copy.
-- `label` (`string`, optional, default: "Code") — Accessible name of the code region, for example "Install command".
+- `label` (`string`, optional) — Accessible name of the code region, for example "Install command".
 - `language` (`string`, optional) — Hint for readers and tools, for example "bash" or "tsx". Not highlighted.
 
 Example:
@@ -1252,7 +1252,7 @@ Hierarchical trail inside a `<nav aria-label="Breadcrumb">` landmark, marking th
 
 Props:
 - `items` (`BreadcrumbItem[]`, required) — Trail from root to the current page.
-- `label` (`string`, optional, default: "Breadcrumb") — Accessible name for the `<nav>` landmark (default "Breadcrumb").
+- `label` (`string`, optional) — Accessible name for the `<nav>` landmark (default "Breadcrumb").
 
 Example:
 ```tsx
@@ -1277,7 +1277,7 @@ Props:
 - `value` (`string | null`, optional) — Controlled selected value.
 - `defaultValue` (`string | null`, optional) — Initial value when uncontrolled.
 - `onValueChange` (`(value: string | null) => void`, optional) — Called when the selected value changes.
-- `emptyMessage` (`string`, optional, default: "No matching options") — Message shown when no option matches the search query.
+- `emptyMessage` (`string`, optional) — Message shown when no option matches the search query.
 - `size` (`"sm" | "md"`, optional, default: "md") — Height: sm 30px, md 36px (default).
 - `invalid` (`boolean`, optional) — Marks the control invalid.
 
@@ -1316,7 +1316,7 @@ import { Divider } from "@kalaa/react";
 Drag-and-drop and click-to-browse file target with `accept` filtering and a built-in `maxSizeBytes` size-limit notice and validation message.
 
 Props:
-- `label` (`ReactNode`, optional, default: "Drop a file here, or click to browse") — Primary prompt inside the drop target.
+- `label` (`ReactNode`, optional) — Primary prompt inside the drop target.
 - `description` (`ReactNode`, optional) — Secondary instructions below the prompt.
 - `accept` (`string`, optional) — Accepted MIME types or extensions (for example ".csv,text/csv").
 - `maxSizeBytes` (`number`, optional) — Maximum file size in bytes; displays a size-limit message and rejects larger files.
@@ -1406,7 +1406,7 @@ Props:
 - `value` (`string[]`, optional) — Controlled array of selected option values.
 - `defaultValue` (`string[]`, optional, default: []) — Initial selected option values when uncontrolled.
 - `onValueChange` (`(value: string[]) => void`, optional) — Called whenever the selected values array changes.
-- `emptyMessage` (`string`, optional, default: "No matching options") — Message shown when no option matches the search query.
+- `emptyMessage` (`string`, optional) — Message shown when no option matches the search query.
 - `invalid` (`boolean`, optional) — Marks the control invalid.
 
 Example:
@@ -1456,7 +1456,7 @@ import { Popover, Button } from "@kalaa/react";
 Anchored appearance picker built from Kalaa `Popover` and `RadioGroup` for switching theme (`auto`, `light`, `dark`), accent colour (`neel`, `geru`, `mayur`) and corners (`square`, `soft`). Persists under the `"kalaa.theme"` `localStorage` key and syncs across tabs and `<kalaa-theme-picker>`.
 
 Props:
-- `label` (`string`, optional, default: "Appearance") — Trigger button and popover heading label (default "Appearance").
+- `label` (`string`, optional) — Trigger button and popover heading label (default "Appearance").
 - `side` (`PopoverSide`, optional, default: "bottom") — Preferred popover side relative to the trigger (default "bottom").
 - `align` (`PopoverAlign`, optional, default: "start") — Alignment along the popover side (default "start").
 - `open` (`boolean`, optional) — Controlled popover open state.
@@ -1550,7 +1550,7 @@ Indeterminate activity ring using `currentColor` and `--kalaa-radius-full`. Anno
 
 Props:
 - `size` (`SpinnerSize`, optional, default: "md") — Diameter: sm 12px, md 16px (default), lg 24px.
-- `label` (`string`, optional, default: "Loading") — Accessible text announced to screen readers (`role="status"`). Ignored when `decorative`.
+- `label` (`string`, optional) — Accessible text announced to screen readers (`role="status"`). Ignored when `decorative`.
 - `decorative` (`boolean`, optional, default: false) — Hides the spinner from assistive tech; use when the surrounding control already says it is busy.
 
 Example:

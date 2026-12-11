@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState, type ComponentPropsWithRef } from "react";
+import { useMessages } from "../../i18n/useMessage";
 import { cx } from "../../util";
 import { Button } from "../Button/Button";
 export type CodeBlockProps = Omit<ComponentPropsWithRef<"div">, "children"> & {
@@ -10,13 +11,10 @@ export type CodeBlockProps = Omit<ComponentPropsWithRef<"div">, "children"> & {
   language?: string;
 };
 type CopyState = "idle" | "copied" | "failed";
-const messages: Record<CopyState, string> = {
-  idle: "",
-  copied: "Copied",
-  failed: "Select the text and copy it",
-};
 /** Monospace code with a Copy button. Falls back to a message when the clipboard is unavailable. */
-export function CodeBlock({ code, label = "Code", language, className, ...props }: CodeBlockProps) {
+export function CodeBlock({ code, label: explicitLabel, language, className, ...props }: CodeBlockProps) {
+  const message = useMessages();
+  const label = message("codeBlock.label", undefined, explicitLabel);
   const [state, setState] = useState<CopyState>("idle");
   const timer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
   useEffect(() => () => clearTimeout(timer.current), []);
@@ -37,10 +35,15 @@ export function CodeBlock({ code, label = "Code", language, className, ...props 
       </pre>
       <div className="kl-code-block__bar">
         <span className="kl-code-block__status" role="status" aria-live="polite">
-          {messages[state]}
+          {state === "idle" ? "" : message(state === "copied" ? "codeBlock.copied" : "codeBlock.failed")}
         </span>
-        <Button variant="ghost" size="sm" onClick={copy} aria-label={`Copy ${label.toLowerCase()}`}>
-          Copy
+        <Button
+          variant="ghost"
+          size="sm"
+          onClick={copy}
+          aria-label={message("codeBlock.copyLabel", { label: label.toLowerCase() })}
+        >
+          {message("codeBlock.copy")}
         </Button>
       </div>
     </div>

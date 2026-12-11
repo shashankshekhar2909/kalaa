@@ -1,5 +1,6 @@
 import { Select as BaseSelect } from "@base-ui/react/select";
 import { type ComponentProps } from "react";
+import { useMessage } from "../../i18n/useMessage";
 import { cx } from "../../util";
 export interface SelectOption {
   value: string;
@@ -34,7 +35,7 @@ export function Select({
   value,
   defaultValue,
   onValueChange,
-  placeholder = "Select an option",
+  placeholder: explicitPlaceholder,
   size = "md",
   invalid,
   className,
@@ -43,6 +44,7 @@ export function Select({
   required,
   ...props
 }: SelectProps) {
+  const placeholder = useMessage("select.placeholder", undefined, explicitPlaceholder);
   return (
     <BaseSelect.Root
       items={options}

@@ -1,4 +1,5 @@
 import { useId, useRef, useState, type ComponentPropsWithRef, type KeyboardEvent } from "react";
+import { useMessages } from "../../i18n/useMessage";
 import { cx } from "../../util";
 import { Table } from "../Table/Table";
 import { ChartLegend } from "./ChartLegend";
@@ -44,7 +45,7 @@ export function Heatmap({
   rows,
   columns,
   values,
-  label = "Activity heatmap",
+  label: explicitLabel,
   ramp = "sequential",
   center = 0,
   showValues = true,
@@ -55,6 +56,8 @@ export function Heatmap({
   className,
   ...props
 }: HeatmapProps) {
+  const message = useMessages();
+  const label = message("heatmap.label", undefined, explicitLabel);
   const { containerRef, width } = useChartWidth(560);
   const [showData, setShowData] = useState(defaultShowData);
   const [active, setActive] = useState<ActiveCell | null>(null);
@@ -66,8 +69,8 @@ export function Heatmap({
   const tooltipId = `${uid}-tooltip`;
   const instructionsId = `${uid}-instructions`;
 
-  const safeRows = rows.length > 0 ? rows : ["Row 1"];
-  const safeCols = columns.length > 0 ? columns : ["Col 1"];
+  const safeRows = rows.length > 0 ? rows : [message("heatmap.defaultRow")];
+  const safeCols = columns.length > 0 ? columns : [message("heatmap.defaultColumn")];
 
   const flat: number[] = [];
   let peakVal = -Infinity;
@@ -129,7 +132,14 @@ export function Heatmap({
   const plotH = safeRows.length * cellH + (safeRows.length - 1) * cellGap;
   const svgH = pad.top + plotH + pad.bottom;
 
-  const summary = `${label} (${safeRows.length} rows by ${safeCols.length} columns, total ${formatValue(sum)}, peak ${formatValue(Number.isFinite(peakVal) ? peakVal : 0)} at ${peakCell || "none"}).`;
+  const summary = message("heatmap.summary", {
+    label,
+    rows: safeRows.length,
+    columns: safeCols.length,
+    total: formatValue(sum),
+    peak: formatValue(Number.isFinite(peakVal) ? peakVal : 0),
+    cell: peakCell || message("heatmap.noPeak"),
+  });
 
   const totalCells = safeRows.length * safeCols.length;
   const activeFocusIndex = totalCells > 0 ? Math.min(focusedIndex, totalCells - 1) : 0;
@@ -189,31 +199,31 @@ export function Heatmap({
       ? [
           {
             id: "1",
-            label: `${formatValue(negMin)} to <${formatValue(negMid)}`,
+            label: message("heatmap.rangeBelow", { from: formatValue(negMin), to: formatValue(negMid) }),
             color: "var(--kalaa-chart-div-1)",
             seriesIndex: 0,
           },
           {
             id: "2",
-            label: `${formatValue(negMid)} to <${formatValue(center)}`,
+            label: message("heatmap.rangeBelow", { from: formatValue(negMid), to: formatValue(center) }),
             color: "var(--kalaa-chart-div-2)",
             seriesIndex: 0,
           },
           {
             id: "3",
-            label: `Neutral (${formatValue(center)})`,
+            label: message("heatmap.neutral", { value: formatValue(center) }),
             color: "var(--kalaa-chart-div-3)",
             seriesIndex: 0,
           },
           {
             id: "4",
-            label: `>${formatValue(center)} to ${formatValue(posMid)}`,
+            label: message("heatmap.rangeAbove", { from: formatValue(center), to: formatValue(posMid) }),
             color: "var(--kalaa-chart-div-4)",
             seriesIndex: 0,
           },
           {
             id: "5",
-            label: `>${formatValue(posMid)} to ${formatValue(posMax)}`,
+            label: message("heatmap.rangeAbove", { from: formatValue(posMid), to: formatValue(posMax) }),
             color: "var(--kalaa-chart-div-5)",
             seriesIndex: 0,
           },
@@ -255,7 +265,11 @@ export function Heatmap({
     <div {...props} ref={containerRef} className={cx("kl-chart", "kl-heatmap", className)}>
       {(showLegend || showDataToggle) && (
         <div className="kl-chart__toolbar">
-          {showLegend ? <ChartLegend items={legendItems} aria-label="Intensity scale" /> : <span />}
+          {showLegend ? (
+            <ChartLegend items={legendItems} aria-label={message("heatmap.intensity")} />
+          ) : (
+            <span />
+          )}
           {showDataToggle && (
             <button
               type="button"
@@ -264,7 +278,7 @@ export function Heatmap({
               aria-controls={tableId}
               onClick={() => setShowData((prev) => !prev)}
             >
-              {showData ? "Hide data" : "Show data"}
+              {showData ? message("chart.hideData") : message("chart.showData")}
             </button>
           )}
         </div>
@@ -272,7 +286,7 @@ export function Heatmap({
 
       <div className="kl-chart__stage kl-heatmap__stage">
         <span id={instructionsId} className="kl-chart__sr-only">
-          Use arrow keys to navigate heatmap cells, Enter or Space to pin the tooltip, and Escape to dismiss.
+          {message("heatmap.instructions")}
         </span>
         <div className="kl-heatmap__canvas" style={{ inlineSize: svgW, blockSize: svgH }}>
           <svg
@@ -351,7 +365,7 @@ export function Heatmap({
             })}
           </svg>
 
-          <div className="kl-chart__overlay" role="group" aria-label={`${label} cells`}>
+          <div className="kl-chart__overlay" role="group" aria-label={message("heatmap.cells", { label })}>
             {safeRows.map((row, rIdx) =>
               safeCols.map((col, cIdx) => {
                 const idx = rIdx * safeCols.length + cIdx;
@@ -385,7 +399,7 @@ export function Heatmap({
                     aria-pressed={isThisPinned}
                     aria-describedby={isThisActive ? `${tooltipId} ${instructionsId}` : instructionsId}
                     className="kl-chart__hit"
-                    aria-label={`${row}, ${col}: ${formatValue(val)} (level ${level} of 5)`}
+                    aria-label={message("heatmap.cell", { row, column: col, value: formatValue(val), level })}
                     style={{
                       left: `${leftPct}%`,
                       top: `${topPct}%`,
@@ -452,10 +466,10 @@ export function Heatmap({
 
       <div id={tableId} hidden={!showData}>
         {showData && (
-          <Table caption={`${label} data`}>
+          <Table caption={message("chart.data", { label })}>
             <thead>
               <tr>
-                <th scope="col">Row</th>
+                <th scope="col">{message("heatmap.row")}</th>
                 {safeCols.map((col) => (
                   <th key={col} scope="col">
                     {col}

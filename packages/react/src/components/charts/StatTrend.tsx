@@ -1,4 +1,5 @@
 import type { ComponentPropsWithRef, ReactNode } from "react";
+import { useMessages } from "../../i18n/useMessage";
 import { cx } from "../../util";
 import { Sparkline, type SparklineTone } from "./Sparkline";
 
@@ -32,12 +33,6 @@ const TREND_GLYPH: Record<StatTrendDirection, string> = {
   flat: "→",
 };
 
-const TREND_WORD: Record<StatTrendDirection, string> = {
-  up: "Increased",
-  down: "Decreased",
-  flat: "Unchanged",
-};
-
 export function StatTrend({
   label,
   value,
@@ -51,13 +46,15 @@ export function StatTrend({
   className,
   ...props
 }: StatTrendProps) {
+  const message = useMessages();
   const resolvedSentiment: StatTrendSentiment =
     sentiment ?? (trend === "up" ? "positive" : trend === "down" ? "negative" : "neutral");
   const resolvedTone: SparklineTone =
     sparklineTone ??
     (resolvedSentiment === "positive" ? "chart-3" : resolvedSentiment === "negative" ? "chart-2" : "chart-1");
   const fallbackSparkLabel =
-    sparklineLabel ?? (typeof label === "string" ? `${label} trend` : "Metric trend");
+    sparklineLabel ??
+    (typeof label === "string" ? message("statTrend.label", { label }) : message("statTrend.metric"));
 
   return (
     <div {...props} className={cx("kl-stat-trend", className)}>
@@ -82,7 +79,10 @@ export function StatTrend({
           {delta !== undefined && (
             <span
               className={cx("kl-stat-trend__delta", `kl-stat-trend__delta--${resolvedSentiment}`)}
-              aria-label={`${TREND_WORD[trend]} ${typeof delta === "string" || typeof delta === "number" ? delta : ""}`.trim()}
+              aria-label={message("statTrend.delta", {
+                trend: message(`statTrend.${trend}`),
+                delta: typeof delta === "string" || typeof delta === "number" ? delta : "",
+              }).trim()}
             >
               <span aria-hidden="true">{TREND_GLYPH[trend]}</span>
               <span>{delta}</span>

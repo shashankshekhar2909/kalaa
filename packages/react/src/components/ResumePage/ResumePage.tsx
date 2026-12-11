@@ -1,4 +1,5 @@
 import type { ComponentPropsWithRef } from "react";
+import { useMessages } from "../../i18n/useMessage";
 import type { ResumeData } from "../../schemas/types";
 import { Awards } from "../Awards/Awards";
 import { Certifications } from "../Certifications/Certifications";
@@ -37,6 +38,7 @@ export function ResumePage({
   className,
   ...props
 }: ResumePageProps) {
+  const message = useMessages();
   const {
     basics,
     summary,
@@ -71,7 +73,7 @@ export function ResumePage({
     >
       <ResumeHeader {...basics} />
       <div className="kl-resume-page__body">
-        <main className="kl-resume-page__main" aria-label="Resume experience and projects">
+        <main className="kl-resume-page__main" aria-label={message("resumePage.main")}>
           <Summary
             heading={summary.heading ?? "Summary"}
             text={summary.text}
@@ -86,7 +88,7 @@ export function ResumePage({
           {awards.length > 0 && <Awards items={awards} headingLevel={2} />}
         </main>
         {layout === "sidebar" && (
-          <aside className="kl-resume-page__sidebar" aria-label="Education, skills and credentials">
+          <aside className="kl-resume-page__sidebar" aria-label={message("resumePage.sidebar")}>
             {secondarySections}
           </aside>
         )}

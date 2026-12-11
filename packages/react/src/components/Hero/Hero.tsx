@@ -1,4 +1,5 @@
 import type { ComponentPropsWithRef } from "react";
+import { useMessages } from "../../i18n/useMessage";
 import type { LandingHeroData } from "../../schemas/types";
 import { Badge } from "../Badge/Badge";
 import { ButtonLink } from "../Button/Button";
@@ -25,6 +26,7 @@ export function Hero({
   className,
   ...props
 }: HeroProps) {
+  const message = useMessages();
   const Heading = `h${headingLevel}` as "h1" | "h2";
   return (
     <section {...props} className={cx("kl-hero", `kl-hero--${align}`, className)}>
@@ -50,7 +52,7 @@ export function Hero({
         </div>
       )}
       {highlights.length > 0 && (
-        <ul className="kl-hero__highlights" aria-label="Key highlights">
+        <ul className="kl-hero__highlights" aria-label={message("hero.highlights")}>
           {highlights.map((item) => (
             <li key={item} className="kl-hero__highlight">
               {item}

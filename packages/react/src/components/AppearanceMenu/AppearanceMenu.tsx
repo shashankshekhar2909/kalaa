@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useMemo, useRef, useState, type ComponentPropsWithRef } from "react";
+import { useMessages } from "../../i18n/useMessage";
 import { cx } from "../../util";
 import type { ButtonSize, ButtonVariant } from "../Button/Button";
 import { Popover, type PopoverAlign, type PopoverSide } from "../Popover/Popover";
@@ -63,8 +64,6 @@ export function applyAppearance(a: Appearance): void {
   const meta = document.querySelector('meta[name="color-scheme"]');
   if (meta) meta.setAttribute("content", theme === "auto" ? "dark light" : theme);
 }
-
-const formatLabel = (s: string) => s.charAt(0).toUpperCase() + s.slice(1);
 
 const subscribers = new Set<(next: Appearance) => void>();
 
@@ -237,7 +236,7 @@ export type AppearanceMenuProps = Omit<ComponentPropsWithRef<"div">, "title"> & 
  * theme (`auto`, `light`, `dark`), accent colour (`neel`, `geru`, `mayur`) and corners (`square`, `soft`).
  */
 export function AppearanceMenu({
-  label = "Appearance",
+  label: explicitLabel,
   side = "bottom",
   align = "start",
   open,
@@ -249,6 +248,8 @@ export function AppearanceMenu({
   className,
   ...props
 }: AppearanceMenuProps) {
+  const message = useMessages();
+  const label = message("appearance.label", undefined, explicitLabel);
   const { appearance, setAppearance } = useAppearance();
 
   function handleUpdate(patch: Partial<Appearance>) {
@@ -285,17 +286,17 @@ export function AppearanceMenu({
       }
     >
       <div className="kl-appearance-menu">
-        <span className="kl-appearance-menu__heading">Theme</span>
+        <span className="kl-appearance-menu__heading">{message("appearance.theme")}</span>
         <RadioGroup
-          aria-label="Theme"
+          aria-label={message("appearance.theme")}
           orientation="horizontal"
           value={appearance.theme}
           onValueChange={(v) => handleUpdate({ theme: v as Appearance["theme"] })}
-          options={APPEARANCE_OPTIONS.theme.map((v) => ({ value: v, label: formatLabel(v) }))}
+          options={APPEARANCE_OPTIONS.theme.map((v) => ({ value: v, label: message(`appearance.${v}`) }))}
         />
-        <span className="kl-appearance-menu__heading">Accent colour</span>
+        <span className="kl-appearance-menu__heading">{message("appearance.accent")}</span>
         <RadioGroup
-          aria-label="Accent colour"
+          aria-label={message("appearance.accent")}
           orientation="horizontal"
           value={appearance.accent}
           onValueChange={(v) => handleUpdate({ accent: v as Appearance["accent"] })}
@@ -307,18 +308,18 @@ export function AppearanceMenu({
                   aria-hidden="true"
                   className={cx("kl-appearance-menu__swatch", `kl-appearance-menu__swatch--${v}`)}
                 />
-                {formatLabel(v)}
+                {message(`appearance.${v}`)}
               </span>
             ),
           }))}
         />
-        <span className="kl-appearance-menu__heading">Corners</span>
+        <span className="kl-appearance-menu__heading">{message("appearance.corners")}</span>
         <RadioGroup
-          aria-label="Corners"
+          aria-label={message("appearance.corners")}
           orientation="horizontal"
           value={appearance.shape}
           onValueChange={(v) => handleUpdate({ shape: v as Appearance["shape"] })}
-          options={APPEARANCE_OPTIONS.shape.map((v) => ({ value: v, label: formatLabel(v) }))}
+          options={APPEARANCE_OPTIONS.shape.map((v) => ({ value: v, label: message(`appearance.${v}`) }))}
         />
       </div>
     </Popover>

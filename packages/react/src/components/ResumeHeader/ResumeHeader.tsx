@@ -1,4 +1,5 @@
 import type { ComponentPropsWithRef } from "react";
+import { useMessages } from "../../i18n/useMessage";
 import type { ResumeContactLink } from "../../schemas/types";
 import { Badge } from "../Badge/Badge";
 import { cx } from "../../util";
@@ -35,6 +36,7 @@ export function ResumeHeader({
   className,
   ...props
 }: ResumeHeaderProps) {
+  const message = useMessages();
   const contactItems: Array<{ key: string; label: string; href?: string }> = [];
   if (location) contactItems.push({ key: "location", label: location });
   if (email) contactItems.push({ key: "email", label: email, href: `mailto:${email}` });
@@ -61,7 +63,7 @@ export function ResumeHeader({
         )}
       </div>
       {contactItems.length > 0 && (
-        <ul className="kl-resume-header__contacts" aria-label="Contact details">
+        <ul className="kl-resume-header__contacts" aria-label={message("resumeHeader.contacts")}>
           {contactItems.map((item) => (
             <li key={item.key} className="kl-resume-header__contact-item">
               {item.href ? (

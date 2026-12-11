@@ -1,4 +1,5 @@
 import { useId, useRef, useState, type ComponentPropsWithRef, type KeyboardEvent } from "react";
+import { useMessages } from "../../i18n/useMessage";
 import { cx } from "../../util";
 import { Table } from "../Table/Table";
 import { ChartLegend } from "./ChartLegend";
@@ -81,7 +82,7 @@ function formatDirectEndLabel(seriesLabel: string, valueText: string, maxChars: 
 export function LineChart({
   categories,
   series,
-  label = "Line chart",
+  label: explicitLabel,
   area = false,
   showGrid = true,
   showLegend = true,
@@ -97,6 +98,8 @@ export function LineChart({
   className,
   ...props
 }: LineChartProps) {
+  const message = useMessages();
+  const label = message("lineChart.label", undefined, explicitLabel);
   const { containerRef, width } = useChartWidth(560);
   const [showData, setShowData] = useState(defaultShowData);
   const [active, setActive] = useState<ActivePoint | null>(null);
@@ -110,7 +113,9 @@ export function LineChart({
 
   const safeCategories = categories.length > 0 ? categories : ["—"];
   const safeSeries: ReadonlyArray<LineChartSeries> =
-    series.length > 0 ? series : [{ id: "empty", label: "Value", data: safeCategories.map(() => 0) }];
+    series.length > 0
+      ? series
+      : [{ id: "empty", label: message("chart.value"), data: safeCategories.map(() => 0) }];
 
   const allVals = safeSeries.flatMap((s) =>
     safeCategories.map((_, idx) => s.data[idx]).filter(isValidNumber),
@@ -163,16 +168,31 @@ export function LineChart({
     const validVals = safeCategories.map((_, idx) => s.data[idx]).filter(isValidNumber);
     const missingCount = safeCategories.length - validVals.length;
     if (validVals.length === 0) {
-      return `${s.label} (no data)`;
+      return message("lineChart.seriesNoData", { series: s.label });
     }
     const first = validVals[0];
     const last = validVals[validVals.length - 1];
     const min = Math.min(...validVals);
     const max = Math.max(...validVals);
-    const missingText = missingCount > 0 ? `, ${missingCount} missing` : "";
-    return `${s.label} from ${formatValue(first)} to ${formatValue(last)} (min ${formatValue(min)}, max ${formatValue(max)}${missingText})`;
+    const missingText = missingCount > 0 ? message("lineChart.missing", { count: missingCount }) : "";
+    return message("lineChart.series", {
+      series: s.label,
+      first: formatValue(first),
+      last: formatValue(last),
+      min: formatValue(min),
+      max: formatValue(max),
+      missing: missingText,
+    });
   });
-  const summary = `${label} (${area ? "area" : "line"} chart, ${safeSeries.length} series across ${safeCategories.length} points from ${safeCategories[0]} to ${safeCategories[safeCategories.length - 1]}): ${summaryParts.join("; ")}.`;
+  const summary = message("lineChart.summary", {
+    label,
+    kind: message(area ? "lineChart.area" : "lineChart.line"),
+    seriesCount: safeSeries.length,
+    pointCount: safeCategories.length,
+    first: safeCategories[0],
+    last: safeCategories[safeCategories.length - 1],
+    series: summaryParts.join("; "),
+  });
 
   type PointHit = {
     key: string;
@@ -327,7 +347,7 @@ export function LineChart({
               aria-controls={tableId}
               onClick={() => setShowData((prev) => !prev)}
             >
-              {showData ? "Hide data" : "Show data"}
+              {showData ? message("chart.hideData") : message("chart.showData")}
             </button>
           )}
         </div>
@@ -335,7 +355,7 @@ export function LineChart({
 
       <div className="kl-chart__stage">
         <span id={instructionsId} className="kl-chart__sr-only">
-          Use arrow keys to navigate data points, Enter or Space to pin the tooltip, and Escape to dismiss.
+          {message("lineChart.instructions")}
         </span>
         <svg
           role="img"
@@ -457,7 +477,7 @@ export function LineChart({
           })}
         </svg>
 
-        <div className="kl-chart__overlay" role="group" aria-label={`${label} data points`}>
+        <div className="kl-chart__overlay" role="group" aria-label={message("chart.points", { label })}>
           {points.map((pt, idx) => {
             const xPct = (pt.x / width) * 100;
             const yPct = (pt.hitY / height) * 100;
@@ -482,7 +502,11 @@ export function LineChart({
                 aria-pressed={isThisPinned}
                 aria-describedby={isThisActive ? `${tooltipId} ${instructionsId}` : instructionsId}
                 className="kl-chart__hit kl-chart__hit--point"
-                aria-label={`${pt.category}, ${pt.seriesLabel}: ${formatValue(pt.value)}`}
+                aria-label={message("chart.point", {
+                  category: pt.category,
+                  series: pt.seriesLabel,
+                  value: formatValue(pt.value),
+                })}
                 style={{ left: `${xPct}%`, top: `${yPct}%` }}
                 onFocus={() => {
                   setFocusedIndex(idx);
@@ -533,7 +557,7 @@ export function LineChart({
               const raw = s.data[active.categoryIndex];
               return {
                 label: s.label,
-                value: isValidNumber(raw) ? formatValue(raw) : "No data",
+                value: isValidNumber(raw) ? formatValue(raw) : message("chart.noData"),
                 color: s.color,
                 seriesIndex: sIdx,
               };
@@ -544,10 +568,10 @@ export function LineChart({
 
       <div id={tableId} hidden={!showData}>
         {showData && (
-          <Table caption={`${label} data`}>
+          <Table caption={message("chart.data", { label })}>
             <thead>
               <tr>
-                <th scope="col">Period</th>
+                <th scope="col">{message("lineChart.period")}</th>
                 {safeSeries.map((s, sIdx) => (
                   <th key={s.id ?? sIdx} scope="col">
                     {s.label}
@@ -561,7 +585,11 @@ export function LineChart({
                   <th scope="row">{cat}</th>
                   {safeSeries.map((s, sIdx) => {
                     const raw = s.data[cIdx];
-                    return <td key={s.id ?? sIdx}>{isValidNumber(raw) ? formatValue(raw) : "No data"}</td>;
+                    return (
+                      <td key={s.id ?? sIdx}>
+                        {isValidNumber(raw) ? formatValue(raw) : message("chart.noData")}
+                      </td>
+                    );
                   })}
                 </tr>
               ))}

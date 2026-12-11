@@ -9,6 +9,7 @@ import {
   type MouseEvent,
   type ReactNode,
 } from "react";
+import { useMessages } from "../../i18n/useMessage";
 import { cx } from "../../util";
 export type AppShellProps = ComponentPropsWithRef<"div"> & {
   /** Sidebar content, usually `AppShell.NavItem` links. */
@@ -65,6 +66,7 @@ function NavItem({
   });
 }
 export function AppShell({ nav, header, brand, footer, children, className, ...props }: AppShellProps) {
+  const message = useMessages();
   const [open, setOpen] = useState(false);
   const id = useId();
   const menuButton = useRef<HTMLButtonElement>(null);
@@ -90,12 +92,12 @@ export function AppShell({ nav, header, brand, footer, children, className, ...p
               aria-controls={id}
               onClick={() => setOpen(!open)}
             >
-              Menu
+              {message("appShell.menu")}
             </button>
           </div>
           <div id={id} className={cx("kl-app-shell__panel", open && "kl-app-shell__panel--open")}>
             <MenuContext.Provider value={() => setOpen(false)}>
-              <nav aria-label="Main navigation" className="kl-app-shell__nav">
+              <nav aria-label={message("appShell.navigation")} className="kl-app-shell__nav">
                 {nav}
               </nav>
             </MenuContext.Provider>

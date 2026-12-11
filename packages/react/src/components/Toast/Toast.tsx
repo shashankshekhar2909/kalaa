@@ -1,5 +1,6 @@
 import { Toast as BaseToast } from "@base-ui/react/toast";
 import type { ComponentPropsWithoutRef, ReactNode } from "react";
+import { useMessages } from "../../i18n/useMessage";
 import { cx } from "../../util";
 export type ToastTone = "info" | "success" | "warning" | "danger";
 export interface ToastOptions {
@@ -23,6 +24,7 @@ export interface ToastProviderProps {
   limit?: number;
 }
 function ToastList() {
+  const message = useMessages();
   const { toasts } = BaseToast.useToastManager();
   return (
     <BaseToast.Viewport className="kl-toast__viewport">
@@ -43,7 +45,7 @@ function ToastList() {
               <BaseToast.Close
                 aria-hidden={false}
                 className="kl-toast__close"
-                aria-label="Dismiss notification"
+                aria-label={message("toast.dismiss")}
               >
                 ×
               </BaseToast.Close>

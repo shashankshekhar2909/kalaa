@@ -1,5 +1,6 @@
 import { useRender } from "@base-ui/react/use-render";
 import type { ComponentPropsWithRef, ReactNode } from "react";
+import { useMessage } from "../../i18n/useMessage";
 import { cx } from "../../util";
 export interface BreadcrumbItem {
   /** Visible text for this step. */
@@ -30,7 +31,8 @@ function CrumbLink({ item, isCurrent }: { item: BreadcrumbItem; isCurrent: boole
     },
   });
 }
-export function Breadcrumbs({ items, label = "Breadcrumb", className, ...props }: BreadcrumbsProps) {
+export function Breadcrumbs({ items, label: explicitLabel, className, ...props }: BreadcrumbsProps) {
+  const label = useMessage("breadcrumbs.label", undefined, explicitLabel);
   return (
     <nav {...props} aria-label={label} className={cx("kl-breadcrumbs", className)}>
       <ol className="kl-breadcrumbs__list">

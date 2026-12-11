@@ -1,4 +1,5 @@
 import type { ComponentPropsWithRef } from "react";
+import { useMessages } from "../../i18n/useMessage";
 import type { LandingPageData } from "../../schemas/types";
 import { ButtonLink } from "../Button/Button";
 import { CTA } from "../CTA/CTA";
@@ -22,6 +23,7 @@ export type LandingPageProps = ComponentPropsWithRef<"div"> & {
  * Includes `<header>`, `<nav>`, `<main>` and `<footer>` landmarks and strict `h1` -> `h2` -> `h3` heading hierarchy.
  */
 export function LandingPage({ data, className, ...props }: LandingPageProps) {
+  const message = useMessages();
   const {
     brandName,
     navigation = [],
@@ -46,7 +48,7 @@ export function LandingPage({ data, className, ...props }: LandingPageProps) {
         </div>
         <div className="kl-landing-page__nav-group">
           {navigation.length > 0 && (
-            <nav aria-label="Primary site navigation">
+            <nav aria-label={message("landingPage.navigation")}>
               <ul className="kl-landing-page__nav">
                 {navigation.map((item) => (
                   <li key={`${item.label}-${item.href}`}>

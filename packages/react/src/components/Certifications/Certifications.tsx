@@ -1,4 +1,5 @@
 import type { ComponentPropsWithRef } from "react";
+import { useMessage } from "../../i18n/useMessage";
 import type { ResumeCertificationItem } from "../../schemas/types";
 import { Badge } from "../Badge/Badge";
 import { cx } from "../../util";
@@ -14,12 +15,13 @@ export type CertificationsProps = ComponentPropsWithRef<"section"> & {
 
 /** Professional certifications list with issuing body, semantic `<time>` dates and credential badges. */
 export function Certifications({
-  heading = "Certifications",
+  heading: explicitHeading,
   items,
   headingLevel = 2,
   className,
   ...props
 }: CertificationsProps) {
+  const heading = useMessage("certifications.heading", undefined, explicitHeading);
   const Heading = `h${headingLevel}` as "h2" | "h3";
   return (
     <section {...props} className={cx("kl-certifications", className)}>

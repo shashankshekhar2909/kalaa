@@ -1,4 +1,5 @@
 import { useId, useRef, useState, type ComponentPropsWithRef, type KeyboardEvent } from "react";
+import { useMessages } from "../../i18n/useMessage";
 import { cx } from "../../util";
 import { Table } from "../Table/Table";
 import { ChartLegend } from "./ChartLegend";
@@ -73,7 +74,7 @@ type ActiveBar = {
 export function BarChart({
   categories,
   series,
-  label = "Bar chart",
+  label: explicitLabel,
   orientation = "vertical",
   stacked = false,
   showGrid = true,
@@ -91,6 +92,8 @@ export function BarChart({
   className,
   ...props
 }: BarChartProps) {
+  const message = useMessages();
+  const label = message("barChart.label", undefined, explicitLabel);
   const { containerRef, width } = useChartWidth(560);
   const [showData, setShowData] = useState(defaultShowData);
   const [active, setActive] = useState<ActiveBar | null>(null);
@@ -104,7 +107,9 @@ export function BarChart({
 
   const safeCategories = categories.length > 0 ? categories : ["—"];
   const safeSeries =
-    series.length > 0 ? series : [{ id: "empty", label: "Value", data: safeCategories.map(() => 0) }];
+    series.length > 0
+      ? series
+      : [{ id: "empty", label: message("chart.value"), data: safeCategories.map(() => 0) }];
 
   const posSumsByCategory = safeCategories.map((_, cIdx) =>
     safeSeries.reduce((sum, s) => {
@@ -170,7 +175,14 @@ export function BarChart({
     const vals = safeCategories.map((c, i) => `${c} ${formatValue(s.data[i] ?? 0)}`).join(", ");
     return `${s.label} (${vals})`;
   });
-  const summary = `${label} (${stacked ? "stacked" : "grouped"} ${orientation} bar chart, ${safeSeries.length} series across ${safeCategories.length} categories): ${summaryParts.join("; ")}.`;
+  const summary = message("barChart.summary", {
+    label,
+    grouping: message(stacked ? "barChart.stacked" : "barChart.grouped"),
+    orientation: message(`barChart.${orientation}`),
+    seriesCount: safeSeries.length,
+    categoryCount: safeCategories.length,
+    series: summaryParts.join("; "),
+  });
 
   type BarRect = {
     key: string;
@@ -401,7 +413,7 @@ export function BarChart({
               aria-controls={tableId}
               onClick={() => setShowData((prev) => !prev)}
             >
-              {showData ? "Hide data" : "Show data"}
+              {showData ? message("chart.hideData") : message("chart.showData")}
             </button>
           )}
         </div>
@@ -409,7 +421,7 @@ export function BarChart({
 
       <div className="kl-chart__stage">
         <span id={instructionsId} className="kl-chart__sr-only">
-          Use arrow keys to navigate bars, Enter or Space to pin the tooltip, and Escape to dismiss.
+          {message("barChart.instructions")}
         </span>
         <svg
           role="img"
@@ -513,7 +525,7 @@ export function BarChart({
           })}
         </svg>
 
-        <div className="kl-chart__overlay" role="group" aria-label={`${label} data points`}>
+        <div className="kl-chart__overlay" role="group" aria-label={message("chart.points", { label })}>
           {bars.map((b, idx) => {
             const xPct = (b.hitX / width) * 100;
             const yPct = (b.hitY / height) * 100;
@@ -538,7 +550,11 @@ export function BarChart({
                 aria-pressed={isThisPinned}
                 aria-describedby={isThisActive ? `${tooltipId} ${instructionsId}` : instructionsId}
                 className="kl-chart__hit kl-chart__hit--point"
-                aria-label={`${b.category}, ${b.seriesLabel}: ${formatValue(b.value)}`}
+                aria-label={message("chart.point", {
+                  category: b.category,
+                  series: b.seriesLabel,
+                  value: formatValue(b.value),
+                })}
                 style={{
                   left: `${xPct}%`,
                   top: `${yPct}%`,
@@ -600,10 +616,10 @@ export function BarChart({
 
       <div id={tableId} hidden={!showData}>
         {showData && (
-          <Table caption={`${label} data`}>
+          <Table caption={message("chart.data", { label })}>
             <thead>
               <tr>
-                <th scope="col">Category</th>
+                <th scope="col">{message("barChart.category")}</th>
                 {safeSeries.map((s, sIdx) => (
                   <th key={s.id ?? sIdx} scope="col">
                     {s.label}

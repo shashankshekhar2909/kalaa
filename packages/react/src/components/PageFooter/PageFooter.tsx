@@ -1,4 +1,5 @@
 import type { ComponentPropsWithRef } from "react";
+import { useMessages } from "../../i18n/useMessage";
 import type { PortfolioFooter } from "../../schemas/types";
 import { LogoMark } from "../Logo/Logo";
 import { cx } from "../../util";
@@ -16,6 +17,7 @@ export function PageFooter({
   className,
   ...props
 }: PageFooterProps) {
+  const message = useMessages();
   return (
     <footer {...props} className={cx("kl-page-footer", className)}>
       <div className="kl-page-footer__top">
@@ -35,7 +37,7 @@ export function PageFooter({
             {columns.map((column) => (
               <nav
                 key={column.heading}
-                aria-label={`${column.heading} footer links`}
+                aria-label={message("pageFooter.column", { heading: column.heading })}
                 className="kl-page-footer__column"
               >
                 <div className="kl-page-footer__column-heading">{column.heading}</div>
@@ -57,7 +59,7 @@ export function PageFooter({
         <div className="kl-page-footer__bottom">
           {copyright && <p className="kl-page-footer__copyright">{copyright}</p>}
           {links.length > 0 && (
-            <nav aria-label="Footer utility links">
+            <nav aria-label={message("pageFooter.utility")}>
               <ul className="kl-page-footer__utility">
                 {links.map((link) => (
                   <li key={`${link.label}-${link.href}`}>

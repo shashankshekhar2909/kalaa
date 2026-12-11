@@ -1,4 +1,5 @@
 import type { ComponentPropsWithRef } from "react";
+import { useMessages } from "../../i18n/useMessage";
 import type { ResumeEducationItem } from "../../schemas/types";
 import { Badge } from "../Badge/Badge";
 import { cx } from "../../util";
@@ -14,12 +15,14 @@ export type EducationListProps = ComponentPropsWithRef<"section"> & {
 
 /** Academic credentials list with degree, institution, `<time>` dates, thesis details and honours badges. */
 export function EducationList({
-  heading = "Education",
+  heading: explicitHeading,
   items,
   headingLevel = 2,
   className,
   ...props
 }: EducationListProps) {
+  const message = useMessages();
+  const heading = message("educationList.heading", undefined, explicitHeading);
   const Heading = `h${headingLevel}` as "h2" | "h3";
   const ItemHeading = `h${headingLevel + 1}` as "h3" | "h4";
   return (
@@ -51,7 +54,10 @@ export function EducationList({
             </div>
             {item.details && <p className="kl-education-list__details">{item.details}</p>}
             {item.honors && item.honors.length > 0 && (
-              <ul className="kl-education-list__honors" aria-label={`Honours for ${item.degree}`}>
+              <ul
+                className="kl-education-list__honors"
+                aria-label={message("educationList.honours", { degree: item.degree })}
+              >
                 {item.honors.map((honor) => (
                   <li key={honor} className="kl-education-list__honor">
                     <Badge tone="info">{honor}</Badge>

@@ -1,4 +1,5 @@
 import type { ComponentPropsWithRef } from "react";
+import { useMessages } from "../../i18n/useMessage";
 import type { PortfolioCaseStudy } from "../../schemas/types";
 import { Badge } from "../Badge/Badge";
 import { ButtonLink } from "../Button/Button";
@@ -23,11 +24,13 @@ export function CaseStudyCard({
   metrics = [],
   tags = [],
   href,
-  ctaLabel = "Read case study",
+  ctaLabel: explicitCtaLabel,
   headingLevel = 2,
   className,
   ...props
 }: CaseStudyCardProps) {
+  const message = useMessages();
+  const ctaLabel = message("caseStudyCard.read", undefined, explicitCtaLabel);
   const metaLine = (
     <span className="kl-case-study-card__meta">
       {client && <span>{client} · </span>}
@@ -49,13 +52,13 @@ export function CaseStudyCard({
         <dl className="kl-case-study-card__narrative">
           {challenge && (
             <div className="kl-case-study-card__point">
-              <dt className="kl-case-study-card__label">Challenge</dt>
+              <dt className="kl-case-study-card__label">{message("caseStudyCard.challenge")}</dt>
               <dd className="kl-case-study-card__text">{challenge}</dd>
             </div>
           )}
           {outcome && (
             <div className="kl-case-study-card__point">
-              <dt className="kl-case-study-card__label">Outcome</dt>
+              <dt className="kl-case-study-card__label">{message("caseStudyCard.outcome")}</dt>
               <dd className="kl-case-study-card__text">{outcome}</dd>
             </div>
           )}
@@ -70,7 +73,7 @@ export function CaseStudyCard({
       {(tags.length > 0 || href) && (
         <div className="kl-case-study-card__footer">
           {tags.length > 0 && (
-            <ul className="kl-case-study-card__tags" aria-label={`Tags for ${title}`}>
+            <ul className="kl-case-study-card__tags" aria-label={message("caseStudyCard.tags", { title })}>
               {tags.map((tag) => (
                 <li key={tag}>
                   <Badge tone="neutral">{tag}</Badge>

@@ -1,4 +1,5 @@
 import type { ComponentPropsWithRef } from "react";
+import { useMessages } from "../../i18n/useMessage";
 import type { PortfolioContact } from "../../schemas/types";
 import { Badge } from "../Badge/Badge";
 import { ButtonLink } from "../Button/Button";
@@ -14,22 +15,25 @@ export type ContactCardProps = Omit<ComponentPropsWithRef<"section">, "title"> &
 
 /** Direct contact card with structured `KeyValue` details, availability badge, profile links and primary `mailto:` action. */
 export function ContactCard({
-  title = "Get in touch",
+  title: explicitTitle,
   description,
   email,
   phone,
   location,
   availability,
   responseTime,
-  ctaLabel = "Send email",
+  ctaLabel: explicitCtaLabel,
   links = [],
   headingLevel = 2,
   className,
   ...props
 }: ContactCardProps) {
+  const message = useMessages();
+  const title = explicitTitle === undefined ? message("contactCard.title") : explicitTitle;
+  const ctaLabel = message("contactCard.sendEmail", undefined, explicitCtaLabel);
   const details: Array<{ label: string; value: React.ReactNode }> = [
     {
-      label: "Email",
+      label: message("contactCard.email"),
       value: (
         <a className="kl-contact-card__link" href={`mailto:${email}`}>
           {email}
@@ -39,7 +43,7 @@ export function ContactCard({
   ];
   if (phone) {
     details.push({
-      label: "Phone",
+      label: message("contactCard.phone"),
       value: (
         <a className="kl-contact-card__link" href={`tel:${phone.replace(/\s+/g, "")}`}>
           {phone}
@@ -47,8 +51,8 @@ export function ContactCard({
       ),
     });
   }
-  if (location) details.push({ label: "Location", value: location });
-  if (responseTime) details.push({ label: "Response time", value: responseTime });
+  if (location) details.push({ label: message("contactCard.location"), value: location });
+  if (responseTime) details.push({ label: message("contactCard.responseTime"), value: responseTime });
 
   return (
     <Card
@@ -66,7 +70,7 @@ export function ContactCard({
           {ctaLabel}
         </ButtonLink>
         {links.length > 0 && (
-          <ul className="kl-contact-card__links" aria-label="Additional profiles">
+          <ul className="kl-contact-card__links" aria-label={message("contactCard.profiles")}>
             {links.map((link) => (
               <li key={`${link.label}-${link.href}`}>
                 <a className="kl-contact-card__link" href={link.href}>

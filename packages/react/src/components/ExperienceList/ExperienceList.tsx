@@ -1,4 +1,5 @@
 import type { ComponentPropsWithRef } from "react";
+import { useMessages } from "../../i18n/useMessage";
 import type { ResumeExperienceItem } from "../../schemas/types";
 import { Badge } from "../Badge/Badge";
 import { cx } from "../../util";
@@ -23,6 +24,7 @@ export function ExperienceItem({
   className,
   ...props
 }: ExperienceItemProps) {
+  const message = useMessages();
   const Heading = `h${headingLevel}` as "h2" | "h3" | "h4";
   const isPresent = endDate.toLowerCase() === "present";
   return (
@@ -38,7 +40,7 @@ export function ExperienceItem({
         <div className="kl-experience-item__dates">
           <time dateTime={startDate}>{startDate}</time>
           <span> – </span>
-          {isPresent ? <span>Present</span> : <time dateTime={endDate}>{endDate}</time>}
+          {isPresent ? <span>{message("date.present")}</span> : <time dateTime={endDate}>{endDate}</time>}
         </div>
       </div>
       {summary && <p className="kl-experience-item__summary">{summary}</p>}
@@ -52,7 +54,10 @@ export function ExperienceItem({
         </ul>
       )}
       {tags.length > 0 && (
-        <ul className="kl-experience-item__tags" aria-label={`Technologies used as ${role} at ${org}`}>
+        <ul
+          className="kl-experience-item__tags"
+          aria-label={message("experienceList.technologies", { role, org })}
+        >
           {tags.map((tag) => (
             <li key={tag} className="kl-experience-item__tag">
               <Badge tone="neutral">{tag}</Badge>
@@ -75,12 +80,14 @@ export type ExperienceListProps = ComponentPropsWithRef<"section"> & {
 
 /** Chronological list of work experience items with semantic `<time>` dates, bullets and tech tags. */
 export function ExperienceList({
-  heading = "Experience",
+  heading: explicitHeading,
   items,
   headingLevel = 2,
   className,
   ...props
 }: ExperienceListProps) {
+  const message = useMessages();
+  const heading = message("experienceList.heading", undefined, explicitHeading);
   const Heading = `h${headingLevel}` as "h2" | "h3";
   const itemLevel = (headingLevel + 1) as 3 | 4;
   return (

@@ -1,4 +1,5 @@
 import type { ComponentPropsWithRef, ReactNode } from "react";
+import { useMessages } from "../../i18n/useMessage";
 import { cx } from "../../util";
 
 export type ValueComparisonProps = Omit<ComponentPropsWithRef<"dl">, "children"> & {
@@ -12,12 +13,16 @@ export type ValueComparisonProps = Omit<ComponentPropsWithRef<"dl">, "children">
 export function ValueComparison({
   original,
   proposed,
-  originalLabel = "Original",
-  proposedLabel = "Proposed",
-  emptyLabel = "No value",
+  originalLabel: explicitOriginalLabel,
+  proposedLabel: explicitProposedLabel,
+  emptyLabel: explicitEmptyLabel,
   className,
   ...props
 }: ValueComparisonProps) {
+  const message = useMessages();
+  const originalLabel = message("valueComparison.original", undefined, explicitOriginalLabel);
+  const proposedLabel = message("valueComparison.proposed", undefined, explicitProposedLabel);
+  const emptyLabel = message("valueComparison.empty", undefined, explicitEmptyLabel);
   return (
     <dl {...props} className={cx("kl-value-comparison", className)}>
       <div className="kl-value-comparison__item">

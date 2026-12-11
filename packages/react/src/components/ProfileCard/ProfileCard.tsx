@@ -1,4 +1,5 @@
 import type { ComponentPropsWithRef } from "react";
+import { useMessages } from "../../i18n/useMessage";
 import type { PortfolioProfile } from "../../schemas/types";
 import { Badge } from "../Badge/Badge";
 import { ButtonLink } from "../Button/Button";
@@ -27,6 +28,7 @@ export function ProfileCard({
   className,
   ...props
 }: ProfileCardProps) {
+  const message = useMessages();
   const monogram =
     initials ??
     name
@@ -70,7 +72,7 @@ export function ProfileCard({
         </dl>
       )}
       {skills.length > 0 && (
-        <ul className="kl-profile-card__skills" aria-label="Core skills">
+        <ul className="kl-profile-card__skills" aria-label={message("profileCard.skills")}>
           {skills.map((skill) => (
             <li key={skill}>
               <Badge tone="neutral">{skill}</Badge>

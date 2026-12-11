@@ -1,5 +1,6 @@
 import { Combobox as BaseCombobox } from "@base-ui/react/combobox";
 import { useMemo, type ComponentPropsWithRef } from "react";
+import { useMessages } from "../../i18n/useMessage";
 import { cx } from "../../util";
 export interface ComboboxOption {
   value: string;
@@ -30,8 +31,8 @@ export function Combobox({
   value,
   defaultValue,
   onValueChange,
-  placeholder = "Search options…",
-  emptyMessage = "No matching options",
+  placeholder: explicitPlaceholder,
+  emptyMessage: explicitEmptyMessage,
   size = "md",
   invalid,
   disabled,
@@ -40,6 +41,9 @@ export function Combobox({
   className,
   ...props
 }: ComboboxProps) {
+  const message = useMessages();
+  const placeholder = message("combobox.placeholder", undefined, explicitPlaceholder);
+  const emptyMessage = message("options.empty", undefined, explicitEmptyMessage);
   const collection = useMemo(
     () =>
       BaseCombobox.createItems(options, {
@@ -68,7 +72,7 @@ export function Combobox({
         <BaseCombobox.Trigger
           className="kl-combobox__trigger"
           tabIndex={-1}
-          aria-label="Toggle options"
+          aria-label={message("combobox.toggle")}
           disabled={disabled}
         >
           ⌄
