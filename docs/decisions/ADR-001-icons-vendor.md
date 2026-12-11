@@ -7,10 +7,10 @@ Status: accepted (2026-11-28, Shashank). Reviewed by product-designer and tech-l
 Kalaa copies selected outline icons into its own `iconPaths` (as single `d` strings) instead of depending on an
 icon package at runtime. Sources, pinned:
 
-| Source | Version | Licence | Used for |
-|---|---|---|---|
-| [RuneIcons](https://github.com/Runeicons/runeicons) outline ("normal") set | commit `fdc4861de160032d9ff0bcc58b4c62e849e5596b` (2026-11-21) | Apache-2.0 (icons only; brand logos and site code are excluded and must never be copied) | first choice |
-| [Lucide](https://github.com/lucide-icons/lucide) | release `1.83.0` (2026-11-28) | ISC | icons RuneIcons does not have |
+| Source                                                                     | Version                                                        | Licence                                                                                  | Used for                      |
+| -------------------------------------------------------------------------- | -------------------------------------------------------------- | ---------------------------------------------------------------------------------------- | ----------------------------- |
+| [RuneIcons](https://github.com/Runeicons/runeicons) outline ("normal") set | commit `fdc4861de160032d9ff0bcc58b4c62e849e5596b` (2026-11-21) | Apache-2.0 (icons only; brand logos and site code are excluded and must never be copied) | first choice                  |
+| [Lucide](https://github.com/lucide-icons/lucide)                           | release `1.83.0` (2026-11-28)                                  | ISC                                                                                      | icons RuneIcons does not have |
 
 RuneIcons' outline set appears to be derived from Lucide (same names and geometry), so the two sources match visually.
 `THIRD_PARTY_NOTICES.md` carries both licences.
@@ -26,42 +26,42 @@ RuneIcons' outline set appears to be derived from Lucide (same names and geometr
 
 ## First batch (34 icons; external-link and chevrons already exist)
 
-| Kalaa name | Source | Upstream icon |
-|---|---|---|
-| dashboard | lucide | layout-grid |
-| server | rune | code/server |
-| cpu | lucide | cpu |
-| memory | lucide | memory-stick |
-| container | rune | documents/box |
-| storage | lucide | hard-drive |
-| database | lucide | database |
-| network | lucide | network |
-| service | lucide | plug |
-| ai | lucide | sparkles |
-| model | lucide | brain |
-| backup | rune | documents/archive |
-| restore | rune | schedule/history |
-| power | rune | other/zap |
-| reboot | rune | arrows/rotate-cw |
-| terminal | rune | code/terminal |
-| report | rune | documents/file-text |
-| briefing | lucide | newspaper |
-| agent | lucide | bot |
-| team | rune | identity/users |
-| social | rune | tools/share-2 |
-| mail | rune | messaging/mail |
-| alert | lucide | bell |
-| calendar | rune | schedule/calendar |
-| chart-line | rune | metrics/chart-line |
-| chart-bar | rune | metrics/chart-bar |
-| link | rune | code/link |
-| globe | rune | other/globe |
-| play | rune | playback/play |
-| pause | lucide | pause |
-| stop | lucide | square |
-| lock | rune | identity/lock |
-| unlock | rune | identity/lock-open |
-| eye | lucide | eye |
+| Kalaa name | Source | Upstream icon       |
+| ---------- | ------ | ------------------- |
+| dashboard  | lucide | layout-grid         |
+| server     | rune   | code/server         |
+| cpu        | lucide | cpu                 |
+| memory     | lucide | memory-stick        |
+| container  | rune   | documents/box       |
+| storage    | lucide | hard-drive          |
+| database   | lucide | database            |
+| network    | lucide | network             |
+| service    | lucide | plug                |
+| ai         | lucide | sparkles            |
+| model      | lucide | brain               |
+| backup     | rune   | documents/archive   |
+| restore    | rune   | schedule/history    |
+| power      | rune   | other/zap           |
+| reboot     | rune   | arrows/rotate-cw    |
+| terminal   | rune   | code/terminal       |
+| report     | rune   | documents/file-text |
+| briefing   | lucide | newspaper           |
+| agent      | lucide | bot                 |
+| team       | rune   | identity/users      |
+| social     | rune   | tools/share-2       |
+| mail       | rune   | messaging/mail      |
+| alert      | lucide | bell                |
+| calendar   | rune   | schedule/calendar   |
+| chart-line | rune   | metrics/chart-line  |
+| chart-bar  | rune   | metrics/chart-bar   |
+| link       | rune   | code/link           |
+| globe      | rune   | other/globe         |
+| play       | rune   | playback/play       |
+| pause      | lucide | pause               |
+| stop       | lucide | square              |
+| lock       | rune   | identity/lock       |
+| unlock     | rune   | identity/lock-open  |
+| eye        | lucide | eye                 |
 
 ## Notes
 
