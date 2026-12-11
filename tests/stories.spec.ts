@@ -3,11 +3,11 @@ import { expect, type Page, test } from "@playwright/test";
 import { readFileSync } from "node:fs";
 
 // Storybook's a11y addon runs axe in the same page; wait for it instead of failing with "Axe is already running".
-async function scan(page: Page) {
+async function scan(page: Page, scope: string) {
   for (let attempt = 0; ; attempt++) {
     try {
       return await new AxeBuilder({ page })
-        .include("#storybook-root")
+        .include(scope)
         .withTags(["wcag2a", "wcag2aa", "wcag21aa", "wcag22aa"])
         .analyze();
     } catch (error) {
@@ -22,14 +22,17 @@ const stories = Object.values(index.entries as Record<string, { id: string; type
   (e) => e.type === "story",
 );
 
-async function check(page: Page, id: string, globals: string, name: string) {
+async function check(page: Page, id: string, globals: string, name: string, scope = "#storybook-root") {
   test.info().annotations.push({ type: "scan" });
   await page.goto(`/iframe.html?id=${id}&viewMode=story&globals=${globals}`);
   await page.waitForSelector("#storybook-root > *");
+  if (scope === "body") await expect(page.getByRole("dialog")).toBeVisible();
   await page.evaluate(() => document.fonts.ready);
-  const axe = await scan(page);
+  const axe = await scan(page, scope);
   expect(axe.violations.map((v) => `${v.id}: ${v.nodes.length} node(s)`)).toEqual([]);
-  await expect(page.locator("#storybook-root")).toHaveScreenshot(name);
+  // The dialog is a fixed-position portal, so its element box is not the visual area: capture the viewport.
+  if (scope === "body") await expect(page).toHaveScreenshot(name);
+  else await expect(page.locator(scope)).toHaveScreenshot(name);
 }
 
 // Full matrix: every story, square shape, Neel, light and dark.
@@ -65,16 +68,34 @@ for (const id of smoke) {
       });
 }
 
-// Locale smoke subset: expanded strings in both directions, light only.
+// Locale smoke subset: Hindi and expanded pseudo strings in both directions, light only.
 for (const id of smoke) {
   for (const variant of [
-    { name: "en-XA", globals: "locale:en-XA", dir: "ltr" },
-    { name: "rtl-en-XA", globals: "dir:rtl;locale:en-XA", dir: "rtl" },
+    { name: "en-XA", lang: "en-XA", dir: "ltr" },
+    { name: "rtl-en-XA", lang: "en-XA", dir: "rtl" },
+    { name: "hi", lang: "hi", dir: "ltr" },
   ]) {
     test(`locale smoke: ${id} (${variant.name}, light)`, async ({ page }) => {
-      await check(page, id, `theme:light;${variant.globals}`, `${id}-${variant.name}-light.png`);
-      await expect(page.locator("html")).toHaveAttribute("lang", "en-XA");
+      const scope = id === "components-dialog--default" ? "body" : "#storybook-root";
+      await check(
+        page,
+        id,
+        `theme:light;dir:${variant.dir};locale:${variant.lang}`,
+        `${id}-${variant.name}-light.png`,
+        scope,
+      );
+      await expect(page.locator("html")).toHaveAttribute("lang", variant.lang);
       await expect(page.locator("html")).toHaveAttribute("dir", variant.dir);
     });
   }
 }
+
+test("locale smoke: foundations-localisation--overview (hi, light)", async ({ page }) => {
+  await check(
+    page,
+    "foundations-localisation--overview",
+    "theme:light;dir:ltr;locale:hi",
+    "foundations-localisation--overview-hi-light.png",
+  );
+  await expect(page.getByRole("button", { name: "अगला" })).toBeVisible();
+});

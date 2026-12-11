@@ -33,6 +33,10 @@ import "@kalaa/tokens/fonts.css"; // 2. Self-hosted IBM Plex font declarations
 import "@kalaa/react/styles.css"; // 3. Component classes and layouts
 ```
 
+## Localisation
+
+Kalaa uses English by default. Pass `locale="hi"` and `messages={messagesHi}` to `KalaaProvider` for built-in Hindi labels and announcements. The provider also accepts individual message overrides, a translation adapter and layout direction. See the [localisation guide](../../docs/i18n.md) for setup and examples.
+
 ## SSR & First-Paint Theme Guidance
 
 To prevent flash of unstyled content (FOUC) or theme flicker during server-side rendering, set `data-theme`, `data-accent`, and `data-shape` directly on `<html>` at render time:

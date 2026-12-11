@@ -38,3 +38,4 @@ export {
 export { useMessage } from "./i18n/useMessage";
 export type { Messages, MessageKey, MessageValues } from "./i18n/messages.en";
 export { pseudoMessages } from "./i18n/messages.en-XA";
+export { messagesHi } from "./i18n/messages.hi";

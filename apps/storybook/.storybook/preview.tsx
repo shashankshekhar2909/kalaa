@@ -1,4 +1,4 @@
-import { KalaaProvider, pseudoMessages } from "@kalaa/react";
+import { KalaaProvider, messagesHi, pseudoMessages } from "@kalaa/react";
 import type { Preview } from "@storybook/react-vite";
 import "@kalaa/tokens/fonts.css";
 import "@kalaa/tokens/tokens.css";
@@ -18,7 +18,7 @@ const preview: Preview = {
         items: [
           { value: "en", title: "English" },
           { value: "en-XA", title: "English (pseudo)" },
-          { value: "hi", title: "Hindi (English placeholder)" },
+          { value: "hi", title: "हिन्दी" },
           { value: "ar-RTL-demo", title: "Arabic RTL demo (pseudo)" },
         ],
         dynamicTitle: true,
@@ -87,7 +87,8 @@ const preview: Preview = {
       const { locale } = context.globals;
       const rtlDemo = locale === "ar-RTL-demo";
       const dir = rtlDemo || context.globals.dir === "rtl" ? "rtl" : "ltr";
-      const messages = rtlDemo || locale === "en-XA" ? pseudoMessages : undefined;
+      const messages =
+        locale === "hi" ? messagesHi : rtlDemo || locale === "en-XA" ? pseudoMessages : undefined;
       const lang = rtlDemo ? "en-XA" : locale;
       root.dir = dir;
       root.lang = lang;
