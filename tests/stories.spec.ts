@@ -64,3 +64,17 @@ for (const id of smoke) {
         await check(page, id, `theme:${theme};${variant.globals}`, `${id}-${variant.name}-${theme}.png`);
       });
 }
+
+// Locale smoke subset: expanded strings in both directions, light only.
+for (const id of smoke) {
+  for (const variant of [
+    { name: "en-XA", globals: "locale:en-XA", dir: "ltr" },
+    { name: "rtl-en-XA", globals: "dir:rtl;locale:en-XA", dir: "rtl" },
+  ]) {
+    test(`locale smoke: ${id} (${variant.name}, light)`, async ({ page }) => {
+      await check(page, id, `theme:light;${variant.globals}`, `${id}-${variant.name}-light.png`);
+      await expect(page.locator("html")).toHaveAttribute("lang", "en-XA");
+      await expect(page.locator("html")).toHaveAttribute("dir", variant.dir);
+    });
+  }
+}

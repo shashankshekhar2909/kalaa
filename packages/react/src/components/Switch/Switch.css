@@ -23,13 +23,10 @@
   height: var(--kalaa-space-4);
   border-radius: var(--kalaa-radius-pill);
   background: var(--kalaa-surface);
-  transition: transform var(--kalaa-duration-fast) var(--kalaa-easing-standard);
+  transition: margin-inline-start var(--kalaa-duration-fast) var(--kalaa-easing-standard);
 }
 .kl-switch[data-checked] .kl-switch__thumb {
-  transform: translateX(var(--kalaa-space-4));
-}
-.kl-switch[data-checked] .kl-switch__thumb:dir(rtl) {
-  transform: translateX(calc(-1 * var(--kalaa-space-4)));
+  margin-inline-start: var(--kalaa-space-4);
 }
 .kl-switch:focus-visible {
   outline: 2px solid var(--kalaa-focus);

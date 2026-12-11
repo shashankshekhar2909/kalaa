@@ -1,3 +1,4 @@
+import { KalaaProvider, pseudoMessages } from "@kalaa/react";
 import type { Preview } from "@storybook/react-vite";
 import "@kalaa/tokens/fonts.css";
 import "@kalaa/tokens/tokens.css";
@@ -9,6 +10,31 @@ import.meta.glob("../../../packages/react/src/components/*/*.css", {
 });
 const preview: Preview = {
   globalTypes: {
+    locale: {
+      description: "Built-in message locale",
+      toolbar: {
+        title: "Locale",
+        icon: "globe",
+        items: [
+          { value: "en", title: "English" },
+          { value: "en-XA", title: "English (pseudo)" },
+          { value: "hi", title: "Hindi (English placeholder)" },
+          { value: "ar-RTL-demo", title: "Arabic RTL demo (pseudo)" },
+        ],
+        dynamicTitle: true,
+      },
+    },
+    dir: {
+      description: "Layout direction",
+      toolbar: {
+        title: "Direction",
+        items: [
+          { value: "ltr", title: "LTR" },
+          { value: "rtl", title: "RTL" },
+        ],
+        dynamicTitle: true,
+      },
+    },
     theme: {
       description: "Colour scheme",
       toolbar: {
@@ -48,7 +74,7 @@ const preview: Preview = {
       },
     },
   },
-  initialGlobals: { theme: "system", accent: "neel", shape: "square" },
+  initialGlobals: { theme: "system", accent: "neel", shape: "square", locale: "en", dir: "ltr" },
   decorators: [
     (Story, context) => {
       const root = document.documentElement;
@@ -58,7 +84,18 @@ const preview: Preview = {
       else root.dataset.accent = context.globals.accent;
       if (context.globals.shape === "soft") root.dataset.shape = "soft";
       else root.removeAttribute("data-shape");
-      return <Story />;
+      const { locale } = context.globals;
+      const rtlDemo = locale === "ar-RTL-demo";
+      const dir = rtlDemo || context.globals.dir === "rtl" ? "rtl" : "ltr";
+      const messages = rtlDemo || locale === "en-XA" ? pseudoMessages : undefined;
+      const lang = rtlDemo ? "en-XA" : locale;
+      root.dir = dir;
+      root.lang = lang;
+      return (
+        <KalaaProvider locale={lang} dir={dir} messages={messages}>
+          <Story />
+        </KalaaProvider>
+      );
     },
   ],
   parameters: {
@@ -71,7 +108,7 @@ const preview: Preview = {
         order: [
           "Introduction",
           "Foundations",
-          ["Logo", "Colour", "Typography", "Shape", "Appearance", "Space", "Palette"],
+          ["Logo", "Colour", "Typography", "Shape", "Appearance", "Space", "Palette", "Localisation"],
           "Components",
           [
             // Layout
