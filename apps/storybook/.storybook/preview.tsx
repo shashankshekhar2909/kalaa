@@ -120,6 +120,7 @@ const preview: Preview = {
             "KeyValue",
             "Stat",
             "ValueComparison",
+            "DataGrid",
             "DataTable",
             "SuggestionReview",
             "EmptyState",

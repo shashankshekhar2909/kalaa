@@ -2023,6 +2023,357 @@
       "example": "import { Table } from \"@kalaa/react\";\n\n<Table />"
     },
     {
+      "name": "DataGrid",
+      "category": "Components",
+      "purpose": "Interactive data table with global search, single and Shift+click multi-column sorting, pagination, expandable rows, sticky headers and logically pinned start/end columns. Supports controlled, uncontrolled and server-side (`manual`) modes, plus exported pure helpers (`filterRows`, `sortRows`, `paginate`).",
+      "props": [
+        {
+          "name": "caption",
+          "type": "ReactNode",
+          "required": true,
+          "default": null,
+          "description": "Accessible table caption describing the dataset."
+        },
+        {
+          "name": "hideCaption",
+          "type": "boolean",
+          "required": false,
+          "default": "false",
+          "description": "Visually hide the caption while keeping it available to screen readers."
+        },
+        {
+          "name": "rows",
+          "type": "readonly Row[]",
+          "required": true,
+          "default": null,
+          "description": "Data rows to display (full dataset in client mode, or the current page in `manual` mode)."
+        },
+        {
+          "name": "columns",
+          "type": "readonly DataGridColumn<Row>[]",
+          "required": true,
+          "default": null,
+          "description": "Column definitions controlling headers, cell rendering, search, sorting, alignment and pinning."
+        },
+        {
+          "name": "getRowId",
+          "type": "(row: Row, index: number) => string",
+          "required": false,
+          "default": "defaultGetRowId",
+          "description": "Returns a stable unique ID for each row. Defaults to `row.id` when present, otherwise the row index."
+        },
+        {
+          "name": "getRowLabel",
+          "type": "(row: Row, index: number) => string",
+          "required": false,
+          "default": null,
+          "description": "Plain-text label for each row used in expand/collapse button announcements. Defaults to `getRowId`."
+        },
+        {
+          "name": "searchable",
+          "type": "boolean",
+          "required": false,
+          "default": "true",
+          "description": "Show the global search input."
+        },
+        {
+          "name": "searchDebounceMs",
+          "type": "number",
+          "required": false,
+          "default": "200",
+          "description": "Debounce delay in milliseconds before search input updates take effect."
+        },
+        {
+          "name": "searchPlaceholder",
+          "type": "string",
+          "required": false,
+          "default": "\"Search…\"",
+          "description": "Placeholder text for the global search input."
+        },
+        {
+          "name": "searchLabel",
+          "type": "string",
+          "required": false,
+          "default": "\"Search table\"",
+          "description": "Accessible label for the global search input."
+        },
+        {
+          "name": "filterFn",
+          "type": "DataGridFilterFn<Row>",
+          "required": false,
+          "default": null,
+          "description": "Custom row filter predicate overriding the default case- and diacritic-insensitive search."
+        },
+        {
+          "name": "search",
+          "type": "string",
+          "required": false,
+          "default": null,
+          "description": "Controlled search query."
+        },
+        {
+          "name": "defaultSearch",
+          "type": "string",
+          "required": false,
+          "default": "\"\"",
+          "description": "Initial search query when uncontrolled."
+        },
+        {
+          "name": "onSearchChange",
+          "type": "(search: string) => void",
+          "required": false,
+          "default": null,
+          "description": "Called when the active search query changes."
+        },
+        {
+          "name": "multiSort",
+          "type": "boolean",
+          "required": false,
+          "default": "true",
+          "description": "Allow multi-column sorting via Shift+click on sortable headers."
+        },
+        {
+          "name": "sort",
+          "type": "readonly DataGridSortEntry[]",
+          "required": false,
+          "default": null,
+          "description": "Controlled sort order entries."
+        },
+        {
+          "name": "defaultSort",
+          "type": "readonly DataGridSortEntry[]",
+          "required": false,
+          "default": "[]",
+          "description": "Initial sort order entries when uncontrolled."
+        },
+        {
+          "name": "onSortChange",
+          "type": "(sort: DataGridSortEntry[]) => void",
+          "required": false,
+          "default": null,
+          "description": "Called when the sort order changes."
+        },
+        {
+          "name": "paginated",
+          "type": "boolean",
+          "required": false,
+          "default": "true",
+          "description": "Enable pagination controls and client-side page slicing."
+        },
+        {
+          "name": "pageSizeOptions",
+          "type": "readonly number[]",
+          "required": false,
+          "default": "DEFAULT_PAGE_SIZE_OPTIONS",
+          "description": "Selectable rows-per-page options."
+        },
+        {
+          "name": "page",
+          "type": "number",
+          "required": false,
+          "default": null,
+          "description": "Controlled 1-based page number."
+        },
+        {
+          "name": "defaultPage",
+          "type": "number",
+          "required": false,
+          "default": "1",
+          "description": "Initial 1-based page number when uncontrolled."
+        },
+        {
+          "name": "onPageChange",
+          "type": "(page: number) => void",
+          "required": false,
+          "default": null,
+          "description": "Called when the active page changes."
+        },
+        {
+          "name": "pageSize",
+          "type": "number",
+          "required": false,
+          "default": null,
+          "description": "Controlled rows per page."
+        },
+        {
+          "name": "defaultPageSize",
+          "type": "number",
+          "required": false,
+          "default": null,
+          "description": "Initial rows per page when uncontrolled. Defaults to the first entry in `pageSizeOptions`."
+        },
+        {
+          "name": "onPageSizeChange",
+          "type": "(pageSize: number) => void",
+          "required": false,
+          "default": null,
+          "description": "Called when the page size changes."
+        },
+        {
+          "name": "renderExpanded",
+          "type": "(row: Row) => ReactNode",
+          "required": false,
+          "default": null,
+          "description": "Renders expandable detail content below a row. Supplying this prop enables row expansion."
+        },
+        {
+          "name": "canExpand",
+          "type": "(row: Row) => boolean",
+          "required": false,
+          "default": null,
+          "description": "Predicate controlling whether a specific row can be expanded. Defaults to all rows expandable."
+        },
+        {
+          "name": "expandMode",
+          "type": "DataGridExpandMode",
+          "required": false,
+          "default": "\"multiple\"",
+          "description": "Allow multiple expanded rows at once (`\"multiple\"`) or only one (`\"single\"`)."
+        },
+        {
+          "name": "expandedIds",
+          "type": "readonly string[]",
+          "required": false,
+          "default": null,
+          "description": "Controlled list of expanded row IDs."
+        },
+        {
+          "name": "defaultExpandedIds",
+          "type": "readonly string[]",
+          "required": false,
+          "default": "[]",
+          "description": "Initial expanded row IDs when uncontrolled."
+        },
+        {
+          "name": "onExpandedIdsChange",
+          "type": "(expandedIds: string[]) => void",
+          "required": false,
+          "default": null,
+          "description": "Called when the set of expanded row IDs changes."
+        },
+        {
+          "name": "onStateChange",
+          "type": "(state: DataGridState) => void",
+          "required": false,
+          "default": null,
+          "description": "Called with the complete next state snapshot whenever search, sort, page, pageSize or expandedIds changes."
+        },
+        {
+          "name": "manual",
+          "type": "boolean",
+          "required": false,
+          "default": "false",
+          "description": "Server-side mode: skips client-side filtering, sorting and pagination, rendering `rows` directly."
+        },
+        {
+          "name": "rowCount",
+          "type": "number",
+          "required": false,
+          "default": null,
+          "description": "Total number of rows across all pages in `manual` mode."
+        },
+        {
+          "name": "loading",
+          "type": "boolean",
+          "required": false,
+          "default": "false",
+          "description": "Show skeleton placeholder rows and mark the grid busy."
+        },
+        {
+          "name": "loadingRows",
+          "type": "number",
+          "required": false,
+          "default": null,
+          "description": "Number of skeleton rows rendered while `loading` is true."
+        },
+        {
+          "name": "emptyTitle",
+          "type": "ReactNode",
+          "required": false,
+          "default": null,
+          "description": "Title shown when the dataset is empty."
+        },
+        {
+          "name": "emptyDescription",
+          "type": "ReactNode",
+          "required": false,
+          "default": null,
+          "description": "Description shown when the dataset is empty."
+        },
+        {
+          "name": "emptyAction",
+          "type": "ReactNode",
+          "required": false,
+          "default": null,
+          "description": "Action element shown in the empty state."
+        },
+        {
+          "name": "noResultsTitle",
+          "type": "ReactNode",
+          "required": false,
+          "default": null,
+          "description": "Title shown when the active search matches no rows."
+        },
+        {
+          "name": "noResultsDescription",
+          "type": "ReactNode",
+          "required": false,
+          "default": null,
+          "description": "Description shown when the active search matches no rows."
+        },
+        {
+          "name": "density",
+          "type": "DataGridDensity",
+          "required": false,
+          "default": "\"comfortable\"",
+          "description": "Vertical spacing preset: `\"comfortable\"` (default) or `\"compact\"`."
+        },
+        {
+          "name": "zebra",
+          "type": "boolean",
+          "required": false,
+          "default": "false",
+          "description": "Apply subtle alternating backgrounds on data rows."
+        },
+        {
+          "name": "stickyHeader",
+          "type": "boolean",
+          "required": false,
+          "default": "true",
+          "description": "Keep table column headers stuck at the top while scrolling vertically."
+        },
+        {
+          "name": "maxHeight",
+          "type": "number | string",
+          "required": false,
+          "default": null,
+          "description": "Maximum height of the scrollable table container (number in px or CSS length)."
+        },
+        {
+          "name": "onRowClick",
+          "type": "( row: Row, event: MouseEvent<HTMLTableRowElement> | KeyboardEvent<HTMLTableRowElement>, ) => void",
+          "required": false,
+          "default": null,
+          "description": "Called when a data row is clicked (ignoring clicks on interactive elements inside cells)."
+        },
+        {
+          "name": "toolbar",
+          "type": "ReactNode",
+          "required": false,
+          "default": null,
+          "description": "Extra controls or actions rendered in the toolbar opposite the search box."
+        },
+        {
+          "name": "scrollLabel",
+          "type": "string",
+          "required": false,
+          "default": null,
+          "description": "Accessible label for the keyboard-scrollable table region."
+        }
+      ],
+      "example": "import { DataGrid, type DataGridColumn } from \"@kalaa/react\";\n\ntype Product = { id: string; name: string; price: number };\nconst columns: DataGridColumn<Product>[] = [\n  { id: \"name\", header: \"Product\", accessor: \"name\", sortable: true },\n  { id: \"price\", header: \"Price\", accessor: \"price\", sortable: true, align: \"end\" },\n];\n\n<DataGrid caption=\"Catalog\" rows={products} columns={columns} />"
+    },
+    {
       "name": "DataTable",
       "category": "Components",
       "purpose": "A sortable table for small record sets. The caller owns the rows, editor fields, validation, and persistence. Supply stable row IDs and give each editor control an accessible label.",

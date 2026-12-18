@@ -1102,6 +1102,74 @@ import { Table } from "@kalaa/react";
 <Table />
 ```
 
+### DataGrid
+
+Interactive data table with global search, single and Shift+click multi-column sorting, pagination, expandable rows, sticky headers and logically pinned start/end columns. Supports controlled, uncontrolled and server-side (`manual`) modes, plus exported pure helpers (`filterRows`, `sortRows`, `paginate`).
+
+Props:
+- `caption` (`ReactNode`, required) — Accessible table caption describing the dataset.
+- `hideCaption` (`boolean`, optional, default: false) — Visually hide the caption while keeping it available to screen readers.
+- `rows` (`readonly Row[]`, required) — Data rows to display (full dataset in client mode, or the current page in `manual` mode).
+- `columns` (`readonly DataGridColumn<Row>[]`, required) — Column definitions controlling headers, cell rendering, search, sorting, alignment and pinning.
+- `getRowId` (`(row: Row, index: number) => string`, optional, default: defaultGetRowId) — Returns a stable unique ID for each row. Defaults to `row.id` when present, otherwise the row index.
+- `getRowLabel` (`(row: Row, index: number) => string`, optional) — Plain-text label for each row used in expand/collapse button announcements. Defaults to `getRowId`.
+- `searchable` (`boolean`, optional, default: true) — Show the global search input.
+- `searchDebounceMs` (`number`, optional, default: 200) — Debounce delay in milliseconds before search input updates take effect.
+- `searchPlaceholder` (`string`, optional, default: "Search…") — Placeholder text for the global search input.
+- `searchLabel` (`string`, optional, default: "Search table") — Accessible label for the global search input.
+- `filterFn` (`DataGridFilterFn<Row>`, optional) — Custom row filter predicate overriding the default case- and diacritic-insensitive search.
+- `search` (`string`, optional) — Controlled search query.
+- `defaultSearch` (`string`, optional, default: "") — Initial search query when uncontrolled.
+- `onSearchChange` (`(search: string) => void`, optional) — Called when the active search query changes.
+- `multiSort` (`boolean`, optional, default: true) — Allow multi-column sorting via Shift+click on sortable headers.
+- `sort` (`readonly DataGridSortEntry[]`, optional) — Controlled sort order entries.
+- `defaultSort` (`readonly DataGridSortEntry[]`, optional, default: []) — Initial sort order entries when uncontrolled.
+- `onSortChange` (`(sort: DataGridSortEntry[]) => void`, optional) — Called when the sort order changes.
+- `paginated` (`boolean`, optional, default: true) — Enable pagination controls and client-side page slicing.
+- `pageSizeOptions` (`readonly number[]`, optional, default: DEFAULT_PAGE_SIZE_OPTIONS) — Selectable rows-per-page options.
+- `page` (`number`, optional) — Controlled 1-based page number.
+- `defaultPage` (`number`, optional, default: 1) — Initial 1-based page number when uncontrolled.
+- `onPageChange` (`(page: number) => void`, optional) — Called when the active page changes.
+- `pageSize` (`number`, optional) — Controlled rows per page.
+- `defaultPageSize` (`number`, optional) — Initial rows per page when uncontrolled. Defaults to the first entry in `pageSizeOptions`.
+- `onPageSizeChange` (`(pageSize: number) => void`, optional) — Called when the page size changes.
+- `renderExpanded` (`(row: Row) => ReactNode`, optional) — Renders expandable detail content below a row. Supplying this prop enables row expansion.
+- `canExpand` (`(row: Row) => boolean`, optional) — Predicate controlling whether a specific row can be expanded. Defaults to all rows expandable.
+- `expandMode` (`DataGridExpandMode`, optional, default: "multiple") — Allow multiple expanded rows at once (`"multiple"`) or only one (`"single"`).
+- `expandedIds` (`readonly string[]`, optional) — Controlled list of expanded row IDs.
+- `defaultExpandedIds` (`readonly string[]`, optional, default: []) — Initial expanded row IDs when uncontrolled.
+- `onExpandedIdsChange` (`(expandedIds: string[]) => void`, optional) — Called when the set of expanded row IDs changes.
+- `onStateChange` (`(state: DataGridState) => void`, optional) — Called with the complete next state snapshot whenever search, sort, page, pageSize or expandedIds changes.
+- `manual` (`boolean`, optional, default: false) — Server-side mode: skips client-side filtering, sorting and pagination, rendering `rows` directly.
+- `rowCount` (`number`, optional) — Total number of rows across all pages in `manual` mode.
+- `loading` (`boolean`, optional, default: false) — Show skeleton placeholder rows and mark the grid busy.
+- `loadingRows` (`number`, optional) — Number of skeleton rows rendered while `loading` is true.
+- `emptyTitle` (`ReactNode`, optional) — Title shown when the dataset is empty.
+- `emptyDescription` (`ReactNode`, optional) — Description shown when the dataset is empty.
+- `emptyAction` (`ReactNode`, optional) — Action element shown in the empty state.
+- `noResultsTitle` (`ReactNode`, optional) — Title shown when the active search matches no rows.
+- `noResultsDescription` (`ReactNode`, optional) — Description shown when the active search matches no rows.
+- `density` (`DataGridDensity`, optional, default: "comfortable") — Vertical spacing preset: `"comfortable"` (default) or `"compact"`.
+- `zebra` (`boolean`, optional, default: false) — Apply subtle alternating backgrounds on data rows.
+- `stickyHeader` (`boolean`, optional, default: true) — Keep table column headers stuck at the top while scrolling vertically.
+- `maxHeight` (`number | string`, optional) — Maximum height of the scrollable table container (number in px or CSS length).
+- `onRowClick` (`( row: Row, event: MouseEvent<HTMLTableRowElement> | KeyboardEvent<HTMLTableRowElement>, ) => void`, optional) — Called when a data row is clicked (ignoring clicks on interactive elements inside cells).
+- `toolbar` (`ReactNode`, optional) — Extra controls or actions rendered in the toolbar opposite the search box.
+- `scrollLabel` (`string`, optional) — Accessible label for the keyboard-scrollable table region.
+
+Example:
+```tsx
+import { DataGrid, type DataGridColumn } from "@kalaa/react";
+
+type Product = { id: string; name: string; price: number };
+const columns: DataGridColumn<Product>[] = [
+  { id: "name", header: "Product", accessor: "name", sortable: true },
+  { id: "price", header: "Price", accessor: "price", sortable: true, align: "end" },
+];
+
+<DataGrid caption="Catalog" rows={products} columns={columns} />
+```
+
 ### DataTable
 
 A sortable table for small record sets. The caller owns the rows, editor fields, validation, and persistence. Supply stable row IDs and give each editor control an accessible label.

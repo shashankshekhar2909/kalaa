@@ -1051,6 +1051,7 @@ const CANONICAL_COMPONENT_TARGETS = [
   { name: "ProgressBar", dir: "ProgressBar" },
   { name: "Dialog", dir: "Dialog" },
   { name: "Table", dir: "Table" },
+  { name: "DataGrid", dir: "DataGrid" },
   { name: "DataTable", dir: "DataTable" },
   { name: "Pagination", dir: "Pagination" },
   { name: "Toolbar", dir: "Toolbar" },
