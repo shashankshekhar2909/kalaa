@@ -1076,23 +1076,37 @@ const CANONICAL_COMPONENT_TARGETS = [
   { name: "Stat", dir: "Stat" },
   { name: "Toast", dir: "Toast" },
   { name: "Tooltip", dir: "Tooltip" },
+  // Charts/D3 (@kalaa/react/d3)
+  { name: "D3Chart", dir: "d3", file: "D3Chart" },
+  { name: "AreaChart", dir: "d3", file: "AreaChart" },
+  { name: "ScatterChart", dir: "d3", file: "ScatterChart" },
+  { name: "Treemap", dir: "d3", file: "Treemap" },
+  { name: "ForceGraph", dir: "d3", file: "ForceGraph" },
 ];
 
 export function buildManifest() {
   const pkgJson = JSON.parse(readFileSync(join(pkgRoot, "package.json"), "utf8"));
   const sharedRegistry = new Map();
-  const typesPath = join(srcRoot, "schemas", "types.ts");
-  if (existsSync(typesPath)) {
-    extractTypeDefinitions(readFileSync(typesPath, "utf8"), sharedRegistry);
+  for (const sharedRel of [
+    join("schemas", "types.ts"),
+    join("components", "charts", "ChartFrame.tsx"),
+    join("components", "d3", "utils.ts"),
+  ]) {
+    const sharedPath = join(srcRoot, sharedRel);
+    if (existsSync(sharedPath)) {
+      extractTypeDefinitions(readFileSync(sharedPath, "utf8"), sharedRegistry);
+    }
   }
 
   const components = [];
   for (const target of CANONICAL_COMPONENT_TARGETS) {
-    const tsxPath = join(srcRoot, "components", target.dir, `${target.dir}.tsx`);
+    const fileStem = target.file ?? target.dir;
+    const tsxPath = join(srcRoot, "components", target.dir, `${fileStem}.tsx`);
     if (!existsSync(tsxPath)) continue;
     const tsxSource = readFileSync(tsxPath, "utf8");
     const storyDir = target.storyDir ?? target.dir;
-    const storiesPath = join(srcRoot, "components", storyDir, `${storyDir}.stories.tsx`);
+    const storyStem = target.file ?? storyDir;
+    const storiesPath = join(srcRoot, "components", storyDir, `${storyStem}.stories.tsx`);
     const storiesSource = existsSync(storiesPath) ? readFileSync(storiesPath, "utf8") : "";
 
     const parsed = parseComponentSource({
@@ -1144,6 +1158,7 @@ export function formatLlmsTxt(manifest) {
     "Blocks/Profile & portfolio",
     "Blocks/Marketing",
     "Components",
+    "Charts/D3",
   ];
 
   for (const category of categories) {

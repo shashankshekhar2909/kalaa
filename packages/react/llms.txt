@@ -1628,3 +1628,194 @@ import { Tooltip, Button } from "@kalaa/react";
   <Button>Export CSV</Button>
 </Tooltip>
 ```
+
+## Charts/D3
+
+### D3Chart
+
+Responsive D3 escape hatch wrapped in a Kalaa `ChartFrame`. Provides a d3 selection for the root `<svg>` and inner `<g>` plot area, live `ResizeObserver` dimensions, resolved Kalaa chart tokens (`palette`), `reducedMotion`, and a Kalaa-styled `axis` helper.
+
+Props:
+- `title` (`ReactNode`, required) — Chart title displayed in the `ChartFrame` header.
+- `render` (`(ctx: D3ChartRenderContext) => void | (() => void)`, required) — Imperative d3 render callback receiving the plot selection, dimensions, palette, motion flag and axis helper. May return a cleanup function.
+- `legend` (`ReactNode | ReadonlyArray<ChartLegendItem>`, optional) — Legend element or array of legend items rendered by `ChartFrame`.
+- `dataTable` (`ChartDataTable`, optional) — Structured data for the "Show data" Kalaa Table toggle.
+- `summary` (`string`, optional) — Accessible summary announced via `role="img"` and an sr-only description.
+- `height` (`number`, optional, default: 280) — Plot SVG height in px (default 280).
+- `margin` (`Partial<D3ChartMargin>`, optional) — Partial plot margins overriding `{ top: 20, right: 24, bottom: 36, left: 48 }`.
+- `deps` (`ReadonlyArray<unknown>`, optional, default: []) — Optional dependency array that triggers re-rendering when external data changes.
+- `children` (`ReactNode`, optional) — Optional React overlay content (such as a floating `ChartTooltip` or focusable hit targets) positioned over the stage.
+
+Example:
+```tsx
+import { scaleBand, scaleLinear } from "d3-scale";
+import { D3Chart } from "@kalaa/react/d3";
+
+<D3Chart
+  title="API latency distribution"
+  height={260}
+  render={({ plot, innerWidth, innerHeight, palette, axis }) => {
+    const x = scaleBand().domain(["0–50ms", "50–100ms"]).range([0, innerWidth]).padding(0.3);
+    const y = scaleLinear().domain([0, 100]).range([innerHeight, 0]);
+    axis(plot.append("g"), { orient: "left", scale: y, grid: true, ticks: 5 });
+    axis(plot.append("g").attr("transform", `translate(0,${innerHeight})`), { orient: "bottom", scale: x });
+  }}
+/>
+```
+
+### AreaChart
+
+Responsive D3 area chart (`d3-scale`, `d3-shape`) wrapped in a Kalaa `ChartFrame`. Supports single or multi-series data, cumulative stacking, `linear` / `monotone` / `step` curves, `Date` or numeric x-axes, hover and keyboard tooltips, and a "Show data" Kalaa Table toggle.
+
+Props:
+- `title` (`ReactNode`, optional) — Chart frame heading.
+- `label` (`string`, optional) — Accessible subject used in the `role="img"` summary and data table caption.
+- `className` (`string`, optional) — Optional extra class name applied to the outer `ChartFrame`.
+- `data` (`ReadonlyArray<T>`, optional) — Single-series data array (shorthand when `series` is omitted).
+- `series` (`ReadonlyArray<AreaChartSeries<T>>`, optional) — Multi-series data definitions (takes precedence over `data`).
+- `x` (`Accessor<T, AreaChartXValue>`, optional) — Key or function extracting the x value (`Date` or `number`, default `"x"`).
+- `y` (`Accessor<T, number>`, optional) — Key or function extracting the numeric y value (default `"y"`).
+- `stacked` (`boolean`, optional, default: false) — Stacks series cumulatively using `d3-shape` `stack()` (default false).
+- `curve` (`AreaChartCurve`, optional, default: "monotone") — Curve interpolation style (default `"monotone"`).
+- `height` (`number`, optional, default: 280) — Plot SVG height in px (default 280).
+- `showGrid` (`boolean`, optional, default: true) — Shows thin 1px reference gridlines (default true).
+- `showLegend` (`boolean`, optional) — Shows the series legend (default true when multiple series are present).
+- `showPoints` (`boolean`, optional) — Shows geometric markers on data points (default true for <= 30 points per series).
+- `showDataToggle` (`boolean`, optional, default: true) — Shows the "Show data" Kalaa Table toggle in the frame header (default true).
+- `yMin` (`number`, optional) — Optional explicit minimum y-axis bound.
+- `yMax` (`number`, optional) — Optional explicit maximum y-axis bound.
+- `formatX` (`(value: AreaChartXValue) => string`, optional, default: formatAxisValue) — Custom x-axis / tooltip x value formatter.
+- `formatY` (`(value: number) => string`, optional, default: formatChartNumber) — Custom y-axis / tooltip y value formatter.
+- `xLabel` (`string`, optional) — Optional x-axis column header for the data table.
+
+Example:
+```tsx
+import { AreaChart } from "@kalaa/react/d3";
+
+<AreaChart
+  title="Weekly ingestion volume"
+  series={[
+    { id: "catalog", label: "Catalog sync", data: [{ x: 1, y: 120 }, { x: 2, y: 145 }] },
+  ]}
+  curve="monotone"
+  stacked
+/>
+```
+
+### ScatterChart
+
+Responsive D3 scatter and bubble chart (`d3-scale`, `d3-zoom`) wrapped in a Kalaa `ChartFrame`. Supports optional bubble sizing, categorical series with colour + distinct geometric markers, pan/zoom with a Reset button, keyboard zoom (`+`, `-`, `0`, `Shift+Arrow`), tooltips, and a "Show data" Kalaa Table toggle.
+
+Props:
+- `title` (`ReactNode`, optional) — Chart frame heading.
+- `label` (`string`, optional) — Accessible subject used in the `role="img"` summary and data table caption.
+- `className` (`string`, optional) — Optional extra class name applied to the outer `ChartFrame`.
+- `data` (`ReadonlyArray<T>`, required) — Data points to plot.
+- `x` (`Accessor<T, number>`, optional) — Key or function extracting the numeric x value (default `"x"`).
+- `y` (`Accessor<T, number>`, optional) — Key or function extracting the numeric y value (default `"y"`).
+- `size` (`Accessor<T, number>`, optional) — Optional key or function extracting a bubble size value (renders a bubble plot when set).
+- `series` (`Accessor<T, string>`, optional) — Optional key or function extracting a series/group name for colour + marker encoding.
+- `id` (`Accessor<T, string>`, optional) — Optional key or function extracting a stable point id (default `"id"`).
+- `pointLabel` (`Accessor<T, string>`, optional) — Optional key or function extracting a display label for each point (default `"label"`).
+- `xLabel` (`string`, optional) — Axis and tooltip label for the x dimension.
+- `yLabel` (`string`, optional) — Axis and tooltip label for the y dimension.
+- `sizeLabel` (`string`, optional) — Tooltip and table header label for the bubble size dimension.
+- `zoomable` (`boolean`, optional, default: true) — Enables d3-zoom pan/zoom, toolbar zoom controls and keyboard zoom (default true).
+- `minZoom` (`number`, optional, default: 0.5) — Minimum zoom scale factor (default 0.5).
+- `maxZoom` (`number`, optional, default: 8) — Maximum zoom scale factor (default 8).
+- `height` (`number`, optional, default: 300) — Plot SVG height in px (default 300).
+- `showGrid` (`boolean`, optional, default: true) — Shows thin 1px reference gridlines (default true).
+- `showLegend` (`boolean`, optional) — Shows the series legend (default true when `series` is provided).
+- `showDataToggle` (`boolean`, optional, default: true) — Shows the "Show data" Kalaa Table toggle (default true).
+- `formatX` (`(value: number) => string`, optional, default: formatChartNumber) — Custom x value formatter.
+- `formatY` (`(value: number) => string`, optional, default: formatChartNumber) — Custom y value formatter.
+- `formatSize` (`(value: number) => string`, optional, default: formatChartNumber) — Custom size value formatter.
+- `onPointClick` (`(datum: T, index: number) => void`, optional) — Callback invoked when a point is clicked or activated via Enter/Space.
+
+Example:
+```tsx
+import { ScatterChart } from "@kalaa/react/d3";
+
+<ScatterChart
+  title="Latency vs error rate"
+  data={[{ id: "api", label: "Catalog API", x: 44, y: 0.34, size: 980, series: "Core" }]}
+  x="x"
+  y="y"
+  size="size"
+  series="series"
+/>
+```
+
+### Treemap
+
+Responsive D3 squarified treemap (`d3-hierarchy`) wrapped in a Kalaa `ChartFrame`. Click or press Enter on any group tile to zoom into that branch, use the breadcrumb trail or Backspace to step back up, hover or focus tiles for tooltips, and toggle "Show data" for a tabular breakdown.
+
+Props:
+- `title` (`ReactNode`, optional) — Chart frame heading.
+- `label` (`string`, optional) — Accessible subject used in the `role="img"` summary and data table caption.
+- `className` (`string`, optional) — Optional extra class name applied to the outer `ChartFrame`.
+- `data` (`TreemapNode<T> | null | undefined`, required) — Hierarchical root node to lay out with `d3-hierarchy` squarify.
+- `id` (`Accessor<TreemapNode<T>, string>`, optional) — Key or function extracting a stable node id (default `"id"`).
+- `name` (`Accessor<TreemapNode<T>, string>`, optional) — Key or function extracting the node display label (default `"name"`).
+- `value` (`Accessor<TreemapNode<T>, number>`, optional) — Key or function extracting the numeric leaf value (default `"value"`).
+- `height` (`number`, optional, default: 320) — Plot SVG height in px (default 320).
+- `padding` (`number`, optional, default: 2) — Inner gap between tiles in px (default 2).
+- `showLegend` (`boolean`, optional, default: true) — Shows the top-level category legend (default true).
+- `showDataToggle` (`boolean`, optional, default: true) — Shows the "Show data" Kalaa Table toggle (default true).
+- `formatValue` (`(value: number) => string`, optional, default: formatChartNumber) — Custom numeric value formatter.
+- `onNodeClick` (`(node: TreemapNode<T>) => void`, optional) — Callback invoked when a tile is clicked or activated via Enter/Space.
+
+Example:
+```tsx
+import { Treemap } from "@kalaa/react/d3";
+
+<Treemap
+  title="Monthly cloud spend"
+  data={{
+    name: "Cloud spend",
+    children: [
+      { name: "Compute", children: [{ name: "App clusters", value: 4280 }] },
+      { name: "Storage", children: [{ name: "PostgreSQL", value: 2620 }] },
+    ],
+  }}
+/>
+```
+
+### ForceGraph
+
+Responsive D3 force-directed network graph (`d3-force`, `d3-drag`, `d3-zoom`) wrapped in a Kalaa `ChartFrame`. Colours groups with Kalaa chart tokens and distinct markers, highlights neighbours on hover or focus, supports directed link arrows, dragging, pan/zoom, settled layouts under `prefers-reduced-motion`, Tab + Enter keyboard navigation, and a "Show data" Kalaa Table toggle.
+
+Props:
+- `title` (`ReactNode`, optional) — Chart frame heading.
+- `label` (`string`, optional) — Accessible subject used in the `role="img"` summary and data table caption.
+- `className` (`string`, optional) — Optional extra class name applied to the outer `ChartFrame`.
+- `nodes` (`ReadonlyArray<N>`, required) — Graph nodes.
+- `links` (`ReadonlyArray<L>`, required) — Links connecting nodes by id.
+- `id` (`Accessor<N, string>`, optional) — Key or function extracting a unique string node id (default `"id"`).
+- `nodeLabel` (`Accessor<N, string>`, optional) — Key or function extracting a node display label (default `"label"`).
+- `group` (`Accessor<N, string>`, optional) — Key or function extracting a node group name for colour encoding (default `"group"`).
+- `value` (`Accessor<N, number>`, optional) — Key or function extracting a numeric node weight for sizing (default `"value"`).
+- `source` (`Accessor<L, string>`, optional) — Key or function extracting the link source node id (default `"source"`).
+- `target` (`Accessor<L, string>`, optional) — Key or function extracting the link target node id (default `"target"`).
+- `directed` (`boolean`, optional, default: false) — Draws arrowheads on directed links (default false).
+- `draggable` (`boolean`, optional, default: true) — Enables dragging individual nodes with `d3-drag` (default true).
+- `zoomable` (`boolean`, optional, default: true) — Enables `d3-zoom` pan/zoom and zoom controls (default true).
+- `showLabels` (`boolean`, optional, default: true) — Shows node labels next to each node (default true).
+- `showLegend` (`boolean`, optional) — Shows the group legend (default true when groups are present).
+- `showDataToggle` (`boolean`, optional, default: true) — Shows the "Show data" Kalaa Table toggle (default true).
+- `height` (`number`, optional, default: 360) — Plot SVG height in px (default 360).
+- `chargeStrength` (`number`, optional, default: -240) — Repulsion force strength (default -240).
+- `linkDistance` (`number`, optional, default: 84) — Target link distance in px (default 84).
+- `onNodeClick` (`(node: N) => void`, optional) — Callback invoked when a node is clicked or activated with Enter/Space.
+
+Example:
+```tsx
+import { ForceGraph } from "@kalaa/react/d3";
+
+<ForceGraph
+  title="Service dependency graph"
+  nodes={[{ id: "api", label: "API", group: "Core" }, { id: "db", label: "DB", group: "Data" }]}
+  links={[{ source: "api", target: "db" }]}
+  directed
+/>
+```
