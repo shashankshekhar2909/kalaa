@@ -83,6 +83,7 @@ export function GettingStarted() {
               Browse components
             </ButtonLink>
             <ButtonLink href={sb("docs", "components-appearancemenu--docs")}>Appearance menu</ButtonLink>
+            <ButtonLink href={sb("docs", "charts-d3-d3chart--docs")}>D3 charts</ButtonLink>
             <ButtonLink href={sb("story", "foundations-colour--roles")}>Foundations</ButtonLink>
             <ButtonLink href={page("brand.html")}>Brand</ButtonLink>
           </div>

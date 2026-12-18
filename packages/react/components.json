@@ -3488,6 +3488,648 @@
         }
       ],
       "example": "import { Tooltip, Button } from \"@kalaa/react\";\n\n<Tooltip content=\"Export filtered rows as UTF-8 CSV\">\n  <Button>Export CSV</Button>\n</Tooltip>"
+    },
+    {
+      "name": "D3Chart",
+      "category": "Charts/D3",
+      "purpose": "Responsive D3 escape hatch wrapped in a Kalaa `ChartFrame`. Provides a d3 selection for the root `<svg>` and inner `<g>` plot area, live `ResizeObserver` dimensions, resolved Kalaa chart tokens (`palette`), `reducedMotion`, and a Kalaa-styled `axis` helper.",
+      "props": [
+        {
+          "name": "title",
+          "type": "ReactNode",
+          "required": true,
+          "default": null,
+          "description": "Chart title displayed in the `ChartFrame` header."
+        },
+        {
+          "name": "render",
+          "type": "(ctx: D3ChartRenderContext) => void | (() => void)",
+          "required": true,
+          "default": null,
+          "description": "Imperative d3 render callback receiving the plot selection, dimensions, palette, motion flag and axis helper. May return a cleanup function."
+        },
+        {
+          "name": "legend",
+          "type": "ReactNode | ReadonlyArray<ChartLegendItem>",
+          "required": false,
+          "default": null,
+          "description": "Legend element or array of legend items rendered by `ChartFrame`."
+        },
+        {
+          "name": "dataTable",
+          "type": "ChartDataTable",
+          "required": false,
+          "default": null,
+          "description": "Structured data for the \"Show data\" Kalaa Table toggle."
+        },
+        {
+          "name": "summary",
+          "type": "string",
+          "required": false,
+          "default": null,
+          "description": "Accessible summary announced via `role=\"img\"` and an sr-only description."
+        },
+        {
+          "name": "height",
+          "type": "number",
+          "required": false,
+          "default": "280",
+          "description": "Plot SVG height in px (default 280)."
+        },
+        {
+          "name": "margin",
+          "type": "Partial<D3ChartMargin>",
+          "required": false,
+          "default": null,
+          "description": "Partial plot margins overriding `{ top: 20, right: 24, bottom: 36, left: 48 }`."
+        },
+        {
+          "name": "deps",
+          "type": "ReadonlyArray<unknown>",
+          "required": false,
+          "default": "[]",
+          "description": "Optional dependency array that triggers re-rendering when external data changes."
+        },
+        {
+          "name": "children",
+          "type": "ReactNode",
+          "required": false,
+          "default": null,
+          "description": "Optional React overlay content (such as a floating `ChartTooltip` or focusable hit targets) positioned over the stage."
+        }
+      ],
+      "example": "import { scaleBand, scaleLinear } from \"d3-scale\";\nimport { D3Chart } from \"@kalaa/react/d3\";\n\n<D3Chart\n  title=\"API latency distribution\"\n  height={260}\n  render={({ plot, innerWidth, innerHeight, palette, axis }) => {\n    const x = scaleBand().domain([\"0–50ms\", \"50–100ms\"]).range([0, innerWidth]).padding(0.3);\n    const y = scaleLinear().domain([0, 100]).range([innerHeight, 0]);\n    axis(plot.append(\"g\"), { orient: \"left\", scale: y, grid: true, ticks: 5 });\n    axis(plot.append(\"g\").attr(\"transform\", `translate(0,${innerHeight})`), { orient: \"bottom\", scale: x });\n  }}\n/>"
+    },
+    {
+      "name": "AreaChart",
+      "category": "Charts/D3",
+      "purpose": "Responsive D3 area chart (`d3-scale`, `d3-shape`) wrapped in a Kalaa `ChartFrame`. Supports single or multi-series data, cumulative stacking, `linear` / `monotone` / `step` curves, `Date` or numeric x-axes, hover and keyboard tooltips, and a \"Show data\" Kalaa Table toggle.",
+      "props": [
+        {
+          "name": "title",
+          "type": "ReactNode",
+          "required": false,
+          "default": null,
+          "description": "Chart frame heading."
+        },
+        {
+          "name": "label",
+          "type": "string",
+          "required": false,
+          "default": null,
+          "description": "Accessible subject used in the `role=\"img\"` summary and data table caption."
+        },
+        {
+          "name": "className",
+          "type": "string",
+          "required": false,
+          "default": null,
+          "description": "Optional extra class name applied to the outer `ChartFrame`."
+        },
+        {
+          "name": "data",
+          "type": "ReadonlyArray<T>",
+          "required": false,
+          "default": null,
+          "description": "Single-series data array (shorthand when `series` is omitted)."
+        },
+        {
+          "name": "series",
+          "type": "ReadonlyArray<AreaChartSeries<T>>",
+          "required": false,
+          "default": null,
+          "description": "Multi-series data definitions (takes precedence over `data`)."
+        },
+        {
+          "name": "x",
+          "type": "Accessor<T, AreaChartXValue>",
+          "required": false,
+          "default": null,
+          "description": "Key or function extracting the x value (`Date` or `number`, default `\"x\"`)."
+        },
+        {
+          "name": "y",
+          "type": "Accessor<T, number>",
+          "required": false,
+          "default": null,
+          "description": "Key or function extracting the numeric y value (default `\"y\"`)."
+        },
+        {
+          "name": "stacked",
+          "type": "boolean",
+          "required": false,
+          "default": "false",
+          "description": "Stacks series cumulatively using `d3-shape` `stack()` (default false)."
+        },
+        {
+          "name": "curve",
+          "type": "AreaChartCurve",
+          "required": false,
+          "default": "\"monotone\"",
+          "description": "Curve interpolation style (default `\"monotone\"`)."
+        },
+        {
+          "name": "height",
+          "type": "number",
+          "required": false,
+          "default": "280",
+          "description": "Plot SVG height in px (default 280)."
+        },
+        {
+          "name": "showGrid",
+          "type": "boolean",
+          "required": false,
+          "default": "true",
+          "description": "Shows thin 1px reference gridlines (default true)."
+        },
+        {
+          "name": "showLegend",
+          "type": "boolean",
+          "required": false,
+          "default": null,
+          "description": "Shows the series legend (default true when multiple series are present)."
+        },
+        {
+          "name": "showPoints",
+          "type": "boolean",
+          "required": false,
+          "default": null,
+          "description": "Shows geometric markers on data points (default true for <= 30 points per series)."
+        },
+        {
+          "name": "showDataToggle",
+          "type": "boolean",
+          "required": false,
+          "default": "true",
+          "description": "Shows the \"Show data\" Kalaa Table toggle in the frame header (default true)."
+        },
+        {
+          "name": "yMin",
+          "type": "number",
+          "required": false,
+          "default": null,
+          "description": "Optional explicit minimum y-axis bound."
+        },
+        {
+          "name": "yMax",
+          "type": "number",
+          "required": false,
+          "default": null,
+          "description": "Optional explicit maximum y-axis bound."
+        },
+        {
+          "name": "formatX",
+          "type": "(value: AreaChartXValue) => string",
+          "required": false,
+          "default": "formatAxisValue",
+          "description": "Custom x-axis / tooltip x value formatter."
+        },
+        {
+          "name": "formatY",
+          "type": "(value: number) => string",
+          "required": false,
+          "default": "formatChartNumber",
+          "description": "Custom y-axis / tooltip y value formatter."
+        },
+        {
+          "name": "xLabel",
+          "type": "string",
+          "required": false,
+          "default": null,
+          "description": "Optional x-axis column header for the data table."
+        }
+      ],
+      "example": "import { AreaChart } from \"@kalaa/react/d3\";\n\n<AreaChart\n  title=\"Weekly ingestion volume\"\n  series={[\n    { id: \"catalog\", label: \"Catalog sync\", data: [{ x: 1, y: 120 }, { x: 2, y: 145 }] },\n  ]}\n  curve=\"monotone\"\n  stacked\n/>"
+    },
+    {
+      "name": "ScatterChart",
+      "category": "Charts/D3",
+      "purpose": "Responsive D3 scatter and bubble chart (`d3-scale`, `d3-zoom`) wrapped in a Kalaa `ChartFrame`. Supports optional bubble sizing, categorical series with colour + distinct geometric markers, pan/zoom with a Reset button, keyboard zoom (`+`, `-`, `0`, `Shift+Arrow`), tooltips, and a \"Show data\" Kalaa Table toggle.",
+      "props": [
+        {
+          "name": "title",
+          "type": "ReactNode",
+          "required": false,
+          "default": null,
+          "description": "Chart frame heading."
+        },
+        {
+          "name": "label",
+          "type": "string",
+          "required": false,
+          "default": null,
+          "description": "Accessible subject used in the `role=\"img\"` summary and data table caption."
+        },
+        {
+          "name": "className",
+          "type": "string",
+          "required": false,
+          "default": null,
+          "description": "Optional extra class name applied to the outer `ChartFrame`."
+        },
+        {
+          "name": "data",
+          "type": "ReadonlyArray<T>",
+          "required": true,
+          "default": null,
+          "description": "Data points to plot."
+        },
+        {
+          "name": "x",
+          "type": "Accessor<T, number>",
+          "required": false,
+          "default": null,
+          "description": "Key or function extracting the numeric x value (default `\"x\"`)."
+        },
+        {
+          "name": "y",
+          "type": "Accessor<T, number>",
+          "required": false,
+          "default": null,
+          "description": "Key or function extracting the numeric y value (default `\"y\"`)."
+        },
+        {
+          "name": "size",
+          "type": "Accessor<T, number>",
+          "required": false,
+          "default": null,
+          "description": "Optional key or function extracting a bubble size value (renders a bubble plot when set)."
+        },
+        {
+          "name": "series",
+          "type": "Accessor<T, string>",
+          "required": false,
+          "default": null,
+          "description": "Optional key or function extracting a series/group name for colour + marker encoding."
+        },
+        {
+          "name": "id",
+          "type": "Accessor<T, string>",
+          "required": false,
+          "default": null,
+          "description": "Optional key or function extracting a stable point id (default `\"id\"`)."
+        },
+        {
+          "name": "pointLabel",
+          "type": "Accessor<T, string>",
+          "required": false,
+          "default": null,
+          "description": "Optional key or function extracting a display label for each point (default `\"label\"`)."
+        },
+        {
+          "name": "xLabel",
+          "type": "string",
+          "required": false,
+          "default": null,
+          "description": "Axis and tooltip label for the x dimension."
+        },
+        {
+          "name": "yLabel",
+          "type": "string",
+          "required": false,
+          "default": null,
+          "description": "Axis and tooltip label for the y dimension."
+        },
+        {
+          "name": "sizeLabel",
+          "type": "string",
+          "required": false,
+          "default": null,
+          "description": "Tooltip and table header label for the bubble size dimension."
+        },
+        {
+          "name": "zoomable",
+          "type": "boolean",
+          "required": false,
+          "default": "true",
+          "description": "Enables d3-zoom pan/zoom, toolbar zoom controls and keyboard zoom (default true)."
+        },
+        {
+          "name": "minZoom",
+          "type": "number",
+          "required": false,
+          "default": "0.5",
+          "description": "Minimum zoom scale factor (default 0.5)."
+        },
+        {
+          "name": "maxZoom",
+          "type": "number",
+          "required": false,
+          "default": "8",
+          "description": "Maximum zoom scale factor (default 8)."
+        },
+        {
+          "name": "height",
+          "type": "number",
+          "required": false,
+          "default": "300",
+          "description": "Plot SVG height in px (default 300)."
+        },
+        {
+          "name": "showGrid",
+          "type": "boolean",
+          "required": false,
+          "default": "true",
+          "description": "Shows thin 1px reference gridlines (default true)."
+        },
+        {
+          "name": "showLegend",
+          "type": "boolean",
+          "required": false,
+          "default": null,
+          "description": "Shows the series legend (default true when `series` is provided)."
+        },
+        {
+          "name": "showDataToggle",
+          "type": "boolean",
+          "required": false,
+          "default": "true",
+          "description": "Shows the \"Show data\" Kalaa Table toggle (default true)."
+        },
+        {
+          "name": "formatX",
+          "type": "(value: number) => string",
+          "required": false,
+          "default": "formatChartNumber",
+          "description": "Custom x value formatter."
+        },
+        {
+          "name": "formatY",
+          "type": "(value: number) => string",
+          "required": false,
+          "default": "formatChartNumber",
+          "description": "Custom y value formatter."
+        },
+        {
+          "name": "formatSize",
+          "type": "(value: number) => string",
+          "required": false,
+          "default": "formatChartNumber",
+          "description": "Custom size value formatter."
+        },
+        {
+          "name": "onPointClick",
+          "type": "(datum: T, index: number) => void",
+          "required": false,
+          "default": null,
+          "description": "Callback invoked when a point is clicked or activated via Enter/Space."
+        }
+      ],
+      "example": "import { ScatterChart } from \"@kalaa/react/d3\";\n\n<ScatterChart\n  title=\"Latency vs error rate\"\n  data={[{ id: \"api\", label: \"Catalog API\", x: 44, y: 0.34, size: 980, series: \"Core\" }]}\n  x=\"x\"\n  y=\"y\"\n  size=\"size\"\n  series=\"series\"\n/>"
+    },
+    {
+      "name": "Treemap",
+      "category": "Charts/D3",
+      "purpose": "Responsive D3 squarified treemap (`d3-hierarchy`) wrapped in a Kalaa `ChartFrame`. Click or press Enter on any group tile to zoom into that branch, use the breadcrumb trail or Backspace to step back up, hover or focus tiles for tooltips, and toggle \"Show data\" for a tabular breakdown.",
+      "props": [
+        {
+          "name": "title",
+          "type": "ReactNode",
+          "required": false,
+          "default": null,
+          "description": "Chart frame heading."
+        },
+        {
+          "name": "label",
+          "type": "string",
+          "required": false,
+          "default": null,
+          "description": "Accessible subject used in the `role=\"img\"` summary and data table caption."
+        },
+        {
+          "name": "className",
+          "type": "string",
+          "required": false,
+          "default": null,
+          "description": "Optional extra class name applied to the outer `ChartFrame`."
+        },
+        {
+          "name": "data",
+          "type": "TreemapNode<T> | null | undefined",
+          "required": true,
+          "default": null,
+          "description": "Hierarchical root node to lay out with `d3-hierarchy` squarify."
+        },
+        {
+          "name": "id",
+          "type": "Accessor<TreemapNode<T>, string>",
+          "required": false,
+          "default": null,
+          "description": "Key or function extracting a stable node id (default `\"id\"`)."
+        },
+        {
+          "name": "name",
+          "type": "Accessor<TreemapNode<T>, string>",
+          "required": false,
+          "default": null,
+          "description": "Key or function extracting the node display label (default `\"name\"`)."
+        },
+        {
+          "name": "value",
+          "type": "Accessor<TreemapNode<T>, number>",
+          "required": false,
+          "default": null,
+          "description": "Key or function extracting the numeric leaf value (default `\"value\"`)."
+        },
+        {
+          "name": "height",
+          "type": "number",
+          "required": false,
+          "default": "320",
+          "description": "Plot SVG height in px (default 320)."
+        },
+        {
+          "name": "padding",
+          "type": "number",
+          "required": false,
+          "default": "2",
+          "description": "Inner gap between tiles in px (default 2)."
+        },
+        {
+          "name": "showLegend",
+          "type": "boolean",
+          "required": false,
+          "default": "true",
+          "description": "Shows the top-level category legend (default true)."
+        },
+        {
+          "name": "showDataToggle",
+          "type": "boolean",
+          "required": false,
+          "default": "true",
+          "description": "Shows the \"Show data\" Kalaa Table toggle (default true)."
+        },
+        {
+          "name": "formatValue",
+          "type": "(value: number) => string",
+          "required": false,
+          "default": "formatChartNumber",
+          "description": "Custom numeric value formatter."
+        },
+        {
+          "name": "onNodeClick",
+          "type": "(node: TreemapNode<T>) => void",
+          "required": false,
+          "default": null,
+          "description": "Callback invoked when a tile is clicked or activated via Enter/Space."
+        }
+      ],
+      "example": "import { Treemap } from \"@kalaa/react/d3\";\n\n<Treemap\n  title=\"Monthly cloud spend\"\n  data={{\n    name: \"Cloud spend\",\n    children: [\n      { name: \"Compute\", children: [{ name: \"App clusters\", value: 4280 }] },\n      { name: \"Storage\", children: [{ name: \"PostgreSQL\", value: 2620 }] },\n    ],\n  }}\n/>"
+    },
+    {
+      "name": "ForceGraph",
+      "category": "Charts/D3",
+      "purpose": "Responsive D3 force-directed network graph (`d3-force`, `d3-drag`, `d3-zoom`) wrapped in a Kalaa `ChartFrame`. Colours groups with Kalaa chart tokens and distinct markers, highlights neighbours on hover or focus, supports directed link arrows, dragging, pan/zoom, settled layouts under `prefers-reduced-motion`, Tab + Enter keyboard navigation, and a \"Show data\" Kalaa Table toggle.",
+      "props": [
+        {
+          "name": "title",
+          "type": "ReactNode",
+          "required": false,
+          "default": null,
+          "description": "Chart frame heading."
+        },
+        {
+          "name": "label",
+          "type": "string",
+          "required": false,
+          "default": null,
+          "description": "Accessible subject used in the `role=\"img\"` summary and data table caption."
+        },
+        {
+          "name": "className",
+          "type": "string",
+          "required": false,
+          "default": null,
+          "description": "Optional extra class name applied to the outer `ChartFrame`."
+        },
+        {
+          "name": "nodes",
+          "type": "ReadonlyArray<N>",
+          "required": true,
+          "default": null,
+          "description": "Graph nodes."
+        },
+        {
+          "name": "links",
+          "type": "ReadonlyArray<L>",
+          "required": true,
+          "default": null,
+          "description": "Links connecting nodes by id."
+        },
+        {
+          "name": "id",
+          "type": "Accessor<N, string>",
+          "required": false,
+          "default": null,
+          "description": "Key or function extracting a unique string node id (default `\"id\"`)."
+        },
+        {
+          "name": "nodeLabel",
+          "type": "Accessor<N, string>",
+          "required": false,
+          "default": null,
+          "description": "Key or function extracting a node display label (default `\"label\"`)."
+        },
+        {
+          "name": "group",
+          "type": "Accessor<N, string>",
+          "required": false,
+          "default": null,
+          "description": "Key or function extracting a node group name for colour encoding (default `\"group\"`)."
+        },
+        {
+          "name": "value",
+          "type": "Accessor<N, number>",
+          "required": false,
+          "default": null,
+          "description": "Key or function extracting a numeric node weight for sizing (default `\"value\"`)."
+        },
+        {
+          "name": "source",
+          "type": "Accessor<L, string>",
+          "required": false,
+          "default": null,
+          "description": "Key or function extracting the link source node id (default `\"source\"`)."
+        },
+        {
+          "name": "target",
+          "type": "Accessor<L, string>",
+          "required": false,
+          "default": null,
+          "description": "Key or function extracting the link target node id (default `\"target\"`)."
+        },
+        {
+          "name": "directed",
+          "type": "boolean",
+          "required": false,
+          "default": "false",
+          "description": "Draws arrowheads on directed links (default false)."
+        },
+        {
+          "name": "draggable",
+          "type": "boolean",
+          "required": false,
+          "default": "true",
+          "description": "Enables dragging individual nodes with `d3-drag` (default true)."
+        },
+        {
+          "name": "zoomable",
+          "type": "boolean",
+          "required": false,
+          "default": "true",
+          "description": "Enables `d3-zoom` pan/zoom and zoom controls (default true)."
+        },
+        {
+          "name": "showLabels",
+          "type": "boolean",
+          "required": false,
+          "default": "true",
+          "description": "Shows node labels next to each node (default true)."
+        },
+        {
+          "name": "showLegend",
+          "type": "boolean",
+          "required": false,
+          "default": null,
+          "description": "Shows the group legend (default true when groups are present)."
+        },
+        {
+          "name": "showDataToggle",
+          "type": "boolean",
+          "required": false,
+          "default": "true",
+          "description": "Shows the \"Show data\" Kalaa Table toggle (default true)."
+        },
+        {
+          "name": "height",
+          "type": "number",
+          "required": false,
+          "default": "360",
+          "description": "Plot SVG height in px (default 360)."
+        },
+        {
+          "name": "chargeStrength",
+          "type": "number",
+          "required": false,
+          "default": "-240",
+          "description": "Repulsion force strength (default -240)."
+        },
+        {
+          "name": "linkDistance",
+          "type": "number",
+          "required": false,
+          "default": "84",
+          "description": "Target link distance in px (default 84)."
+        },
+        {
+          "name": "onNodeClick",
+          "type": "(node: N) => void",
+          "required": false,
+          "default": null,
+          "description": "Callback invoked when a node is clicked or activated with Enter/Space."
+        }
+      ],
+      "example": "import { ForceGraph } from \"@kalaa/react/d3\";\n\n<ForceGraph\n  title=\"Service dependency graph\"\n  nodes={[{ id: \"api\", label: \"API\", group: \"Core\" }, { id: \"db\", label: \"DB\", group: \"Data\" }]}\n  links={[{ source: \"api\", target: \"db\" }]}\n  directed\n/>"
     }
   ]
 }

@@ -18,6 +18,10 @@ const config: StorybookConfig = {
             find: /^@kalaa\/react$/,
             replacement: fileURLToPath(new URL("../../../packages/react/src/index.ts", import.meta.url)),
           },
+          {
+            find: /^@kalaa\/react\/d3$/,
+            replacement: fileURLToPath(new URL("../../../packages/react/src/d3.ts", import.meta.url)),
+          },
         ],
       },
     }),
