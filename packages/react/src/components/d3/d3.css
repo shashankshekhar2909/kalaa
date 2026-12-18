@@ -1,0 +1,308 @@
+/* @kalaa/react/d3 chart styles — tokens only, logical CSS properties only */
+
+.kl-d3__stage {
+  position: relative;
+  inline-size: 100%;
+}
+
+.kl-d3__svg {
+  display: block;
+  inline-size: 100%;
+  overflow: visible;
+  font-family: var(--kalaa-font-sans);
+  font-variant-numeric: tabular-nums;
+}
+
+.kl-d3__svg--zoomable {
+  cursor: grab;
+  touch-action: none;
+}
+
+.kl-d3__svg--zoomable:active {
+  cursor: grabbing;
+}
+
+.kl-d3__axis path.kl-d3__domain--hidden {
+  stroke: none;
+}
+
+.kl-d3__tick {
+  stroke: var(--kalaa-border-strong);
+  stroke-width: 1;
+}
+
+.kl-d3__axis-title {
+  font-weight: var(--kalaa-font-weight-medium);
+}
+
+.kl-d3__controls {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--kalaa-space-1);
+}
+
+.kl-d3__control-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--kalaa-space-1);
+  min-inline-size: var(--kalaa-control-height-sm);
+  min-block-size: var(--kalaa-control-height-sm);
+  padding: 0 var(--kalaa-space-2);
+  background: var(--kalaa-surface);
+  color: var(--kalaa-text);
+  border: 1px solid var(--kalaa-border);
+  border-radius: var(--kalaa-radius-md);
+  font-family: var(--kalaa-font-sans);
+  font-size: var(--kalaa-font-size-xs);
+  font-weight: var(--kalaa-font-weight-medium);
+  font-variant-numeric: tabular-nums;
+  cursor: pointer;
+  transition:
+    border-color var(--kalaa-duration-fast) var(--kalaa-easing-standard),
+    background-color var(--kalaa-duration-fast) var(--kalaa-easing-standard);
+}
+
+.kl-d3__control-btn:hover:not(:disabled) {
+  border-color: var(--kalaa-border-strong);
+  background: var(--kalaa-surface-alt);
+}
+
+.kl-d3__control-btn:focus-visible {
+  outline: 2px solid var(--kalaa-focus);
+  outline-offset: 2px;
+}
+
+.kl-d3__control-btn:disabled {
+  color: var(--kalaa-text-subtle);
+  background: var(--kalaa-surface-alt);
+  cursor: not-allowed;
+}
+
+/* AreaChart */
+.kl-d3-area__fill {
+  pointer-events: none;
+}
+
+.kl-d3-area__line {
+  fill: none;
+  stroke-width: 2;
+  stroke-linejoin: round;
+  stroke-linecap: round;
+  pointer-events: none;
+}
+
+/* ScatterChart */
+.kl-d3-scatter__point {
+  pointer-events: none;
+}
+
+.kl-d3-scatter__bubble {
+  fill-opacity: 0.24;
+  stroke-width: 2;
+  pointer-events: none;
+}
+
+.kl-d3-scatter__bubble--active {
+  fill-opacity: 0.42;
+  stroke-width: 2.5;
+}
+
+.kl-d3-scatter__crosshair {
+  stroke: var(--kalaa-border-strong);
+  stroke-width: 1;
+  stroke-dasharray: 3 3;
+  pointer-events: none;
+}
+
+/* Treemap */
+.kl-d3-treemap__nav {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--kalaa-space-2);
+  margin-block-end: var(--kalaa-space-2);
+}
+
+.kl-d3-treemap__breadcrumbs {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--kalaa-space-1);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  font-size: var(--kalaa-font-size-xs);
+  color: var(--kalaa-text-muted);
+}
+
+.kl-d3-treemap__crumb-item {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--kalaa-space-1);
+}
+
+.kl-d3-treemap__crumb-sep {
+  color: var(--kalaa-text-subtle);
+  user-select: none;
+}
+
+.kl-d3-treemap__crumb-btn {
+  display: inline-flex;
+  align-items: center;
+  min-block-size: var(--kalaa-space-6);
+  padding: 0 var(--kalaa-space-2);
+  background: transparent;
+  color: var(--kalaa-accent);
+  border: 1px solid transparent;
+  border-radius: var(--kalaa-radius-sm);
+  font-family: var(--kalaa-font-sans);
+  font-size: var(--kalaa-font-size-xs);
+  font-weight: var(--kalaa-font-weight-medium);
+  cursor: pointer;
+}
+
+.kl-d3-treemap__crumb-btn:hover {
+  background: var(--kalaa-surface-alt);
+  border-color: var(--kalaa-border);
+}
+
+.kl-d3-treemap__crumb-btn:focus-visible {
+  outline: 2px solid var(--kalaa-focus);
+  outline-offset: 2px;
+}
+
+.kl-d3-treemap__crumb-current {
+  padding: 0 var(--kalaa-space-1);
+  color: var(--kalaa-text);
+  font-weight: var(--kalaa-font-weight-semibold);
+}
+
+.kl-d3-treemap__tile-rect {
+  stroke: var(--kalaa-surface);
+  stroke-width: 1.5;
+  transition: opacity var(--kalaa-duration-fast) var(--kalaa-easing-standard);
+}
+
+.kl-d3-treemap__tile-rect--active {
+  stroke: var(--kalaa-focus);
+  stroke-width: 2.5;
+}
+
+.kl-d3-treemap__group-box {
+  fill: var(--kalaa-surface-alt);
+  stroke: var(--kalaa-border);
+  stroke-width: 1;
+}
+
+.kl-d3-treemap__group-label {
+  fill: var(--kalaa-text);
+  font-size: var(--kalaa-font-size-xs);
+  font-weight: var(--kalaa-font-weight-semibold);
+  font-family: var(--kalaa-font-sans);
+  pointer-events: none;
+}
+
+.kl-d3-treemap__tile-label {
+  fill: var(--kalaa-on-accent);
+  font-size: var(--kalaa-font-size-xs);
+  font-weight: var(--kalaa-font-weight-semibold);
+  font-family: var(--kalaa-font-sans);
+  pointer-events: none;
+}
+
+.kl-d3-treemap__tile-value {
+  fill: var(--kalaa-on-accent);
+  font-size: var(--kalaa-font-size-xs);
+  font-weight: var(--kalaa-font-weight-regular);
+  font-family: var(--kalaa-font-sans);
+  font-variant-numeric: tabular-nums;
+  pointer-events: none;
+}
+
+.kl-d3-treemap__hit {
+  position: absolute;
+  padding: 0;
+  margin: 0;
+  border: 0;
+  background: transparent;
+  border-radius: var(--kalaa-radius-sm);
+  pointer-events: auto;
+  cursor: pointer;
+}
+
+.kl-d3-treemap__hit:focus-visible {
+  outline: 2px solid var(--kalaa-focus);
+  outline-offset: -2px;
+  z-index: 3;
+}
+
+/* ForceGraph */
+.kl-d3-force__link {
+  stroke: var(--kalaa-border-strong);
+  stroke-opacity: 0.65;
+  transition:
+    stroke-opacity var(--kalaa-duration-fast) var(--kalaa-easing-standard),
+    stroke-width var(--kalaa-duration-fast) var(--kalaa-easing-standard);
+}
+
+.kl-d3-force__link--highlighted {
+  stroke: var(--kalaa-accent);
+  stroke-opacity: 1;
+}
+
+.kl-d3-force__link--dimmed {
+  stroke-opacity: 0.16;
+}
+
+.kl-d3-force__arrow {
+  fill: var(--kalaa-border-strong);
+}
+
+.kl-d3-force__arrow--highlighted {
+  fill: var(--kalaa-accent);
+}
+
+.kl-d3-force__node {
+  cursor: grab;
+  transition: opacity var(--kalaa-duration-fast) var(--kalaa-easing-standard);
+}
+
+.kl-d3-force__node:active {
+  cursor: grabbing;
+}
+
+.kl-d3-force__node--dimmed {
+  opacity: 0.24;
+}
+
+.kl-d3-force__node:focus-visible {
+  outline: 2px solid var(--kalaa-focus);
+  outline-offset: 3px;
+}
+
+.kl-d3-force__node-ring {
+  fill: none;
+  stroke: var(--kalaa-focus);
+  stroke-width: 2;
+}
+
+.kl-d3-force__node-label {
+  fill: var(--kalaa-text);
+  font-size: var(--kalaa-font-size-xs);
+  font-weight: var(--kalaa-font-weight-medium);
+  font-family: var(--kalaa-font-sans);
+  pointer-events: none;
+  user-select: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .kl-d3__control-btn,
+  .kl-d3-treemap__tile-rect,
+  .kl-d3-force__link,
+  .kl-d3-force__node {
+    transition: none;
+  }
+}
