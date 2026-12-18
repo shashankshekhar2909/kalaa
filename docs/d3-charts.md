@@ -25,9 +25,10 @@ Every `@kalaa/react/d3` component:
 
 - Wraps in `ChartFrame`-compatible props (`title`, `description`, `legend`, `actions`, `loading`, `empty`, `error`, `showData`, `defaultShowData`, `onShowDataChange`)
 - Resizes responsively via `ResizeObserver` (with window `resize` fallback)
-- Reads Kalaa chart tokens (`--kalaa-chart-1..8`, `--kalaa-chart-gridline`, `--kalaa-chart-axis-text`, etc.) so `data-theme`, `data-accent`, and `data-shape` changes restyle live
-- Exposes tooltips on both hover and keyboard focus, an `sr-only` text summary, and a `"Show data"` Kalaa `Table` fallback
-- Respects `prefers-reduced-motion` and localises all built-in strings via `KalaaProvider` / `useMessages`
+- Reads Kalaa chart tokens (`--kalaa-chart-1..8`, `--kalaa-chart-gridline`, `--kalaa-chart-axis-text`, etc.) so `data-theme`, `data-accent`, and `data-shape` changes restyle live; `AreaChart` and `ScatterChart` automatically group more than 8 categorical series into `"Other"` on `--kalaa-chart-8`
+- Requires Ctrl/Cmd + mouse wheel for zoom on `ScatterChart` and `ForceGraph` so plain scrolling always scrolls the page
+- Exposes tooltips on both hover and keyboard focus, roving tabindex + arrow-key navigation, an `sr-only` text summary, and a `"Show data"` Kalaa `Table` fallback
+- Respects `prefers-reduced-motion` (hides `ForceGraph`'s Pause/Resume control and skips `requestAnimationFrame`) and localises all built-in strings via `KalaaProvider` / `useMessages`
 
 ## Recipe: building a custom `D3Chart`
 

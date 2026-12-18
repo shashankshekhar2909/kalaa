@@ -21,7 +21,7 @@ import { ChartLegend } from "../charts/ChartLegend";
 import { ChartTooltip } from "../charts/ChartTooltip";
 import { ChartMarker, chartColor, useChartWidth } from "../charts/scales";
 import { useKalaaChartTheme } from "./theme";
-import { resolveAccessor, titleToLabel, type Accessor, type D3ChartFrameProps } from "./utils";
+import { d3ZoomFilter, resolveAccessor, titleToLabel, type Accessor, type D3ChartFrameProps } from "./utils";
 
 export type ForceGraphNode = {
   id: string;
@@ -150,13 +150,21 @@ export function ForceGraph<N = ForceGraphNode, L = ForceGraphLink>({
   const simRef = useRef<Simulation<SimNode<N>, SimLink<N>> | null>(null);
   const simNodesRef = useRef<SimNode<N>[]>([]);
   const nodeGroupRefs = useRef<Map<string, SVGGElement>>(new Map());
+  const linkRefs = useRef<Map<string, SVGLineElement>>(new Map());
+  const positionsRef = useRef<Map<string, NodeCoord>>(new Map());
+  const rafIdRef = useRef<number | null>(null);
   const wasDraggedRef = useRef(false);
 
   const [transform, setTransform] = useState<ZoomTransform>(() => zoomIdentity);
-  const [positions, setPositions] = useState<Map<string, NodeCoord>>(() => new Map());
+  const [isPaused, setIsPaused] = useState(false);
+  const [focusedIndex, setFocusedIndex] = useState(0);
   const [activeNodeId, setActiveNodeId] = useState<string | null>(null);
   const [pinnedNodeId, setPinnedNodeId] = useState<string | null>(null);
-  const [zoomAnnouncement, setZoomAnnouncement] = useState("");
+  const [statusAnnouncement, setStatusAnnouncement] = useState("");
+  const isPausedRef = useRef(isPaused);
+  isPausedRef.current = isPaused;
+  const reducedMotionRef = useRef(theme.reducedMotion);
+  reducedMotionRef.current = theme.reducedMotion;
   const uid = useId().replace(/:/g, "");
   const tooltipId = `${uid}-tooltip`;
   const instructionsId = `${uid}-instructions`;
@@ -291,12 +299,15 @@ export function ForceGraph<N = ForceGraphNode, L = ForceGraphLink>({
       settled.set(sn.id, { x: sn.x, y: sn.y });
     }
 
+    const nodeIndexMap = new Map(parsedNodes.map((n, idx) => [n.id, idx]));
+
     return {
       nodes: parsedNodes,
       simNodes,
       simLinks,
       links: parsedLinks,
       nodeById,
+      nodeIndexMap,
       groupNames,
       adjacency,
       settledPositions: settled,
@@ -318,19 +329,75 @@ export function ForceGraph<N = ForceGraphNode, L = ForceGraphLink>({
 
   const isDataEmpty = graphModel.nodes.length === 0;
 
-  // Keep live simulation stopped when reducedMotion is active; otherwise allow drag reheating
+  // Keep positionsRef populated synchronously with deterministic settled positions when graphModel changes
+  const lastGraphModelRef = useRef<typeof graphModel | null>(null);
+  if (lastGraphModelRef.current !== graphModel) {
+    lastGraphModelRef.current = graphModel;
+    positionsRef.current = new Map(graphModel.settledPositions);
+  }
+
+  const cancelScheduledFrame = useCallback(() => {
+    if (
+      rafIdRef.current !== null &&
+      typeof window !== "undefined" &&
+      typeof window.cancelAnimationFrame === "function"
+    ) {
+      window.cancelAnimationFrame(rafIdRef.current);
+      rafIdRef.current = null;
+    }
+  }, []);
+
+  const syncDomPositions = useCallback(() => {
+    const posMap = positionsRef.current;
+    for (const node of graphModel.nodes) {
+      const el = nodeGroupRefs.current.get(node.id);
+      const coord = posMap.get(node.id);
+      if (el && coord) {
+        el.setAttribute("transform", `translate(${coord.x},${coord.y})`);
+      }
+    }
+    for (const link of graphModel.links) {
+      const lineEl = linkRefs.current.get(link.id);
+      const srcPos = posMap.get(link.sourceId);
+      const tgtPos = posMap.get(link.targetId);
+      if (!lineEl || !srcPos || !tgtPos) continue;
+      let x2 = tgtPos.x;
+      let y2 = tgtPos.y;
+      if (directed) {
+        const tgtNode = graphModel.nodeById.get(link.targetId);
+        if (tgtNode) {
+          const dx = tgtPos.x - srcPos.x;
+          const dy = tgtPos.y - srcPos.y;
+          const dist = Math.hypot(dx, dy);
+          const offset = tgtNode.radius + 4;
+          if (dist > offset) {
+            x2 = tgtPos.x - (dx / dist) * offset;
+            y2 = tgtPos.y - (dy / dist) * offset;
+          }
+        }
+      }
+      lineEl.setAttribute("x1", String(srcPos.x));
+      lineEl.setAttribute("y1", String(srcPos.y));
+      lineEl.setAttribute("x2", String(x2));
+      lineEl.setAttribute("y2", String(y2));
+    }
+  }, [graphModel, directed]);
+
+  // Keep live simulation stopped under reducedMotion or pause; render tick updates via refs + rAF
   useEffect(() => {
     if (isDataEmpty) {
       simRef.current?.stop();
       simRef.current = null;
       simNodesRef.current = [];
+      cancelScheduledFrame();
       return;
     }
 
     const simNodes = graphModel.simNodes.map((n) => ({ ...n }));
     const simLinks = graphModel.simLinks.map((l) => ({ ...l }));
     simNodesRef.current = simNodes;
-    setPositions(new Map(graphModel.settledPositions));
+    positionsRef.current = new Map(graphModel.settledPositions);
+    syncDomPositions();
 
     const sim = forceSimulation<SimNode<N>>(simNodes)
       .force(
@@ -348,11 +415,21 @@ export function ForceGraph<N = ForceGraphNode, L = ForceGraphLink>({
       .stop();
 
     sim.on("tick", () => {
-      const next = new Map<string, NodeCoord>();
+      const posMap = positionsRef.current;
       for (const sn of simNodes) {
-        next.set(sn.id, { x: sn.x, y: sn.y });
+        posMap.set(sn.id, { x: sn.x, y: sn.y });
       }
-      setPositions(next);
+      if (reducedMotionRef.current || isPausedRef.current) return;
+      if (
+        rafIdRef.current === null &&
+        typeof window !== "undefined" &&
+        typeof window.requestAnimationFrame === "function"
+      ) {
+        rafIdRef.current = window.requestAnimationFrame(() => {
+          rafIdRef.current = null;
+          syncDomPositions();
+        });
+      }
     });
 
     simRef.current = sim;
@@ -360,17 +437,28 @@ export function ForceGraph<N = ForceGraphNode, L = ForceGraphLink>({
     return () => {
       sim.stop();
       simRef.current = null;
+      cancelScheduledFrame();
     };
-  }, [graphModel, isDataEmpty, width, height, chargeStrength, linkDistance]);
+  }, [
+    graphModel,
+    isDataEmpty,
+    width,
+    height,
+    chargeStrength,
+    linkDistance,
+    syncDomPositions,
+    cancelScheduledFrame,
+  ]);
 
-  // Stop any running simulation immediately if user switches on reduced motion
+  // Stop any running simulation and pending frames immediately if reducedMotion or pause activates
   useEffect(() => {
-    if (theme.reducedMotion) {
+    if (theme.reducedMotion || isPaused) {
       simRef.current?.stop();
+      cancelScheduledFrame();
     }
-  }, [theme.reducedMotion]);
+  }, [theme.reducedMotion, isPaused, cancelScheduledFrame]);
 
-  // Attach d3-zoom to the SVG
+  // Attach d3-zoom to the SVG (wheel zooms only with Ctrl/Cmd so plain wheel scrolls the page)
   useEffect(() => {
     const svgEl = svgRef.current;
     if (!svgEl || !zoomable || isDataEmpty) {
@@ -379,6 +467,7 @@ export function ForceGraph<N = ForceGraphNode, L = ForceGraphLink>({
     }
 
     const behavior = zoom<SVGSVGElement, unknown>()
+      .filter(d3ZoomFilter)
       .scaleExtent([0.4, 4])
       .on("zoom", (event) => {
         setTransform(event.transform);
@@ -410,7 +499,7 @@ export function ForceGraph<N = ForceGraphNode, L = ForceGraphLink>({
           if (!simNode) return;
           simNode.fx = simNode.x;
           simNode.fy = simNode.y;
-          if (!theme.reducedMotion && !event.active) {
+          if (!reducedMotionRef.current && !isPausedRef.current && !event.active) {
             simRef.current?.alphaTarget(0.3).restart();
           }
         })
@@ -422,12 +511,9 @@ export function ForceGraph<N = ForceGraphNode, L = ForceGraphLink>({
           simNode.fy = event.y;
           simNode.x = event.x;
           simNode.y = event.y;
-          if (theme.reducedMotion) {
-            setPositions((prev) => {
-              const next = new Map(prev);
-              next.set(node.id, { x: event.x, y: event.y });
-              return next;
-            });
+          positionsRef.current.set(node.id, { x: event.x, y: event.y });
+          if (reducedMotionRef.current || isPausedRef.current) {
+            syncDomPositions();
           }
         })
         .on("end", (event) => {
@@ -435,7 +521,7 @@ export function ForceGraph<N = ForceGraphNode, L = ForceGraphLink>({
           if (!simNode) return;
           simNode.fx = null;
           simNode.fy = null;
-          if (!theme.reducedMotion && !event.active) {
+          if (!reducedMotionRef.current && !isPausedRef.current && !event.active) {
             simRef.current?.alphaTarget(0);
           }
         });
@@ -450,7 +536,7 @@ export function ForceGraph<N = ForceGraphNode, L = ForceGraphLink>({
     return () => {
       for (const cleanup of cleanups) cleanup();
     };
-  }, [draggable, isDataEmpty, graphModel.nodes, theme.reducedMotion]);
+  }, [draggable, isDataEmpty, graphModel.nodes, syncDomPositions]);
 
   const applyZoomFactor = useCallback(
     (factor: number) => {
@@ -459,7 +545,7 @@ export function ForceGraph<N = ForceGraphNode, L = ForceGraphLink>({
       if (!svgEl || !behavior) return;
       const nextK = Math.max(0.4, Math.min(4, transform.k * factor));
       select(svgEl).call(behavior.scaleBy, factor);
-      setZoomAnnouncement(message("scatterChart.zoomLevel", { percent: Math.round(nextK * 100) }));
+      setStatusAnnouncement(message("scatterChart.zoomLevel", { percent: Math.round(nextK * 100) }));
     },
     [message, transform.k],
   );
@@ -472,8 +558,25 @@ export function ForceGraph<N = ForceGraphNode, L = ForceGraphLink>({
     } else {
       setTransform(zoomIdentity);
     }
-    setZoomAnnouncement(message("scatterChart.zoomLevel", { percent: 100 }));
+    setStatusAnnouncement(message("scatterChart.zoomLevel", { percent: 100 }));
   }, [message]);
+
+  const togglePause = useCallback(() => {
+    if (reducedMotionRef.current) return;
+    setIsPaused((prev) => {
+      const next = !prev;
+      isPausedRef.current = next;
+      if (next) {
+        simRef.current?.stop();
+        cancelScheduledFrame();
+        setStatusAnnouncement(message("forceGraph.paused"));
+      } else {
+        simRef.current?.alpha(0.3).restart();
+        setStatusAnnouncement(message("forceGraph.resumed"));
+      }
+      return next;
+    });
+  }, [cancelScheduledFrame, message]);
 
   const activeNeighbours = useMemo(() => {
     if (!activeNodeId) return null;
@@ -487,12 +590,21 @@ export function ForceGraph<N = ForceGraphNode, L = ForceGraphLink>({
 
   const activeNode = activeNodeId ? (graphModel.nodeById.get(activeNodeId) ?? null) : null;
   const activeCoord = activeNodeId
-    ? (positions.get(activeNodeId) ?? graphModel.settledPositions.get(activeNodeId) ?? null)
+    ? (positionsRef.current.get(activeNodeId) ?? graphModel.settledPositions.get(activeNodeId) ?? null)
     : null;
 
   const isZoomed = transform.k !== 1 || transform.x !== 0 || transform.y !== 0;
+  const activeFocusIndex =
+    graphModel.nodes.length > 0 ? Math.min(focusedIndex, graphModel.nodes.length - 1) : 0;
 
-  function handleNodeKeyDown(event: KeyboardEvent<SVGGElement>, node: SimNode<N>) {
+  function focusNodeAtIndex(nextIdx: number) {
+    const targetNode = graphModel.nodes[nextIdx];
+    if (!targetNode) return;
+    setFocusedIndex(nextIdx);
+    nodeGroupRefs.current.get(targetNode.id)?.focus();
+  }
+
+  function handleNodeKeyDown(event: KeyboardEvent<SVGGElement>, index: number, node: SimNode<N>) {
     if (event.key === "Escape") {
       setPinnedNodeId(null);
       setActiveNodeId(null);
@@ -512,6 +624,49 @@ export function ForceGraph<N = ForceGraphNode, L = ForceGraphLink>({
       event.preventDefault();
       resetZoom();
       return;
+    }
+    const total = graphModel.nodes.length;
+    if (total > 0) {
+      if (event.key === "ArrowRight") {
+        event.preventDefault();
+        const neighbourIndices = Array.from(graphModel.adjacency.get(node.id) ?? [])
+          .map((nid) => graphModel.nodeIndexMap.get(nid))
+          .filter((i): i is number => i !== undefined)
+          .sort((a, b) => a - b);
+        const nextNeighbour = neighbourIndices.find((i) => i > index);
+        focusNodeAtIndex(nextNeighbour !== undefined ? nextNeighbour : (index + 1) % total);
+        return;
+      }
+      if (event.key === "ArrowLeft") {
+        event.preventDefault();
+        const neighbourIndices = Array.from(graphModel.adjacency.get(node.id) ?? [])
+          .map((nid) => graphModel.nodeIndexMap.get(nid))
+          .filter((i): i is number => i !== undefined)
+          .sort((a, b) => a - b);
+        const prevNeighbour = [...neighbourIndices].reverse().find((i) => i < index);
+        focusNodeAtIndex(prevNeighbour !== undefined ? prevNeighbour : (index - 1 + total) % total);
+        return;
+      }
+      if (event.key === "ArrowDown") {
+        event.preventDefault();
+        focusNodeAtIndex((index + 1) % total);
+        return;
+      }
+      if (event.key === "ArrowUp") {
+        event.preventDefault();
+        focusNodeAtIndex((index - 1 + total) % total);
+        return;
+      }
+      if (event.key === "Home") {
+        event.preventDefault();
+        focusNodeAtIndex(0);
+        return;
+      }
+      if (event.key === "End") {
+        event.preventDefault();
+        focusNodeAtIndex(total - 1);
+        return;
+      }
     }
     if (event.key === "Enter" || event.key === " ") {
       event.preventDefault();
@@ -572,30 +727,39 @@ export function ForceGraph<N = ForceGraphNode, L = ForceGraphLink>({
       />
     ) : undefined;
 
-  const zoomControls =
-    zoomable && !isDataEmpty ? (
+  const graphControls =
+    !isDataEmpty && (zoomable || !theme.reducedMotion) ? (
       <div className="kl-d3__controls">
-        <button
-          type="button"
-          className="kl-d3__control-btn"
-          aria-label={message("scatterChart.zoomIn")}
-          onClick={() => applyZoomFactor(1.35)}
-          disabled={transform.k >= 4}
-        >
-          +
-        </button>
-        <button
-          type="button"
-          className="kl-d3__control-btn"
-          aria-label={message("scatterChart.zoomOut")}
-          onClick={() => applyZoomFactor(1 / 1.35)}
-          disabled={transform.k <= 0.4}
-        >
-          −
-        </button>
-        <button type="button" className="kl-d3__control-btn" onClick={resetZoom} disabled={!isZoomed}>
-          {message("scatterChart.resetZoom")}
-        </button>
+        {!theme.reducedMotion && (
+          <button type="button" className="kl-d3__control-btn" aria-pressed={isPaused} onClick={togglePause}>
+            {isPaused ? message("forceGraph.resume") : message("forceGraph.pause")}
+          </button>
+        )}
+        {zoomable && (
+          <>
+            <button
+              type="button"
+              className="kl-d3__control-btn"
+              aria-label={message("scatterChart.zoomIn")}
+              onClick={() => applyZoomFactor(1.35)}
+              disabled={transform.k >= 4}
+            >
+              +
+            </button>
+            <button
+              type="button"
+              className="kl-d3__control-btn"
+              aria-label={message("scatterChart.zoomOut")}
+              onClick={() => applyZoomFactor(1 / 1.35)}
+              disabled={transform.k <= 0.4}
+            >
+              −
+            </button>
+            <button type="button" className="kl-d3__control-btn" onClick={resetZoom} disabled={!isZoomed}>
+              {message("scatterChart.resetZoom")}
+            </button>
+          </>
+        )}
       </div>
     ) : null;
 
@@ -612,9 +776,9 @@ export function ForceGraph<N = ForceGraphNode, L = ForceGraphLink>({
       titleLevel={titleLevel}
       legend={legend}
       actions={
-        zoomControls || actions ? (
+        graphControls || actions ? (
           <>
-            {zoomControls}
+            {graphControls}
             {actions}
           </>
         ) : undefined
@@ -640,7 +804,7 @@ export function ForceGraph<N = ForceGraphNode, L = ForceGraphLink>({
           {message("forceGraph.instructions")}
         </span>
         <span className="kl-chart__sr-only" aria-live="polite">
-          {zoomAnnouncement}
+          {statusAnnouncement}
         </span>
 
         <svg
@@ -682,8 +846,10 @@ export function ForceGraph<N = ForceGraphNode, L = ForceGraphLink>({
           <g transform={`translate(${transform.x},${transform.y}) scale(${transform.k})`}>
             <g aria-hidden="true">
               {graphModel.links.map((link) => {
-                const srcPos = positions.get(link.sourceId) ?? graphModel.settledPositions.get(link.sourceId);
-                const tgtPos = positions.get(link.targetId) ?? graphModel.settledPositions.get(link.targetId);
+                const srcPos =
+                  positionsRef.current.get(link.sourceId) ?? graphModel.settledPositions.get(link.sourceId);
+                const tgtPos =
+                  positionsRef.current.get(link.targetId) ?? graphModel.settledPositions.get(link.targetId);
                 const tgtNode = graphModel.nodeById.get(link.targetId);
                 if (!srcPos || !tgtPos) return null;
 
@@ -707,6 +873,10 @@ export function ForceGraph<N = ForceGraphNode, L = ForceGraphLink>({
                 return (
                   <line
                     key={link.id}
+                    ref={(el) => {
+                      if (el) linkRefs.current.set(link.id, el);
+                      else linkRefs.current.delete(link.id);
+                    }}
                     x1={srcPos.x}
                     y1={srcPos.y}
                     x2={x2}
@@ -725,8 +895,8 @@ export function ForceGraph<N = ForceGraphNode, L = ForceGraphLink>({
               })}
             </g>
 
-            {graphModel.nodes.map((node) => {
-              const coord = positions.get(node.id) ?? graphModel.settledPositions.get(node.id);
+            {graphModel.nodes.map((node, idx) => {
+              const coord = positionsRef.current.get(node.id) ?? graphModel.settledPositions.get(node.id);
               if (!coord) return null;
               const isThisActive = activeNodeId === node.id;
               const isDimmed = activeNeighbours !== null && !activeNeighbours.has(node.id);
@@ -750,7 +920,7 @@ export function ForceGraph<N = ForceGraphNode, L = ForceGraphLink>({
                     else nodeGroupRefs.current.delete(node.id);
                   }}
                   role="button"
-                  tabIndex={0}
+                  tabIndex={idx === activeFocusIndex ? 0 : -1}
                   aria-label={ariaLabel}
                   aria-pressed={pinnedNodeId === node.id}
                   aria-describedby={isThisActive ? `${tooltipId} ${instructionsId}` : instructionsId}
@@ -767,6 +937,7 @@ export function ForceGraph<N = ForceGraphNode, L = ForceGraphLink>({
                     }
                   }}
                   onFocus={() => {
+                    setFocusedIndex(idx);
                     if (pinnedNodeId !== null && pinnedNodeId !== node.id) {
                       setPinnedNodeId(null);
                     }
@@ -782,6 +953,7 @@ export function ForceGraph<N = ForceGraphNode, L = ForceGraphLink>({
                       wasDraggedRef.current = false;
                       return;
                     }
+                    setFocusedIndex(idx);
                     onNodeClick?.(node.raw);
                     if (pinnedNodeId === node.id) {
                       setPinnedNodeId(null);
@@ -791,7 +963,7 @@ export function ForceGraph<N = ForceGraphNode, L = ForceGraphLink>({
                       setActiveNodeId(node.id);
                     }
                   }}
-                  onKeyDown={(e) => handleNodeKeyDown(e, node)}
+                  onKeyDown={(e) => handleNodeKeyDown(e, idx, node)}
                 >
                   {isThisActive && <circle r={node.radius + 4} className="kl-d3-force__node-ring" />}
                   <circle r={Math.max(12, node.radius)} fill="transparent" />

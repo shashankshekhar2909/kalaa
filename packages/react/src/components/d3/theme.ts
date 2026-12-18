@@ -54,8 +54,11 @@ export type KalaaChartTheme = {
 };
 
 /**
- * Returns `n` Kalaa categorical chart colour tokens (`var(--kalaa-chart-1)` .. `var(--kalaa-chart-8)`),
- * cycling cleanly when `n > 8`. Safe for SSR and reactive to live theme/accent switches.
+ * Returns `n` Kalaa categorical chart colour tokens (`var(--kalaa-chart-1)` .. `var(--kalaa-chart-8)`).
+ * Kalaa provides 8 colour-blind-safe categorical tokens; when displaying more than 8 series,
+ * `AreaChart` and `ScatterChart` automatically group excess series beyond 7 into an `"Other"`
+ * bucket on `--kalaa-chart-8` so colours never repeat. For custom callers, `kalaaPalette(n)`
+ * cycles cleanly when `n > 8`. Safe for SSR and reactive to live theme/accent switches.
  */
 export function kalaaPalette(n = 8): string[] {
   const count = Math.max(0, Math.floor(n));

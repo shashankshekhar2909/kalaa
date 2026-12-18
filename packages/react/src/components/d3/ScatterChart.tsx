@@ -2,14 +2,30 @@ import { extent } from "d3-array";
 import { scaleLinear, scaleSqrt } from "d3-scale";
 import { select } from "d3-selection";
 import { zoom, zoomIdentity, type ZoomBehavior, type ZoomTransform } from "d3-zoom";
-import { useCallback, useEffect, useId, useMemo, useRef, useState, type KeyboardEvent } from "react";
+import {
+  useCallback,
+  useEffect,
+  useId,
+  useLayoutEffect,
+  useMemo,
+  useRef,
+  useState,
+  type KeyboardEvent,
+} from "react";
 import { useMessages } from "../../i18n/useMessage";
 import { cx } from "../../util";
 import { ChartFrame, type ChartDataTable } from "../charts/ChartFrame";
 import { ChartLegend } from "../charts/ChartLegend";
 import { ChartTooltip } from "../charts/ChartTooltip";
 import { ChartMarker, chartColor, formatChartNumber, useChartWidth } from "../charts/scales";
-import { resolveAccessor, titleToLabel, type Accessor, type D3ChartFrameProps } from "./utils";
+import {
+  MAX_CATEGORICAL_SERIES,
+  d3ZoomFilter,
+  resolveAccessor,
+  titleToLabel,
+  type Accessor,
+  type D3ChartFrameProps,
+} from "./utils";
 
 export type ScatterChartDatum = {
   id?: string;
@@ -133,6 +149,8 @@ export function ScatterChart<T = ScatterChartDatum>({
   const [focusedIndex, setFocusedIndex] = useState(0);
   const [zoomAnnouncement, setZoomAnnouncement] = useState("");
   const hitRefs = useRef<Array<HTMLButtonElement | null>>([]);
+  const overlayRef = useRef<HTMLDivElement | null>(null);
+  const keepOverlayFocusRef = useRef(false);
   const uid = useId().replace(/:/g, "");
   const clipId = `${uid}-clip`;
   const tooltipId = `${uid}-tooltip`;
@@ -145,6 +163,8 @@ export function ScatterChart<T = ScatterChartDatum>({
   const yLabel = explicitYLabel ?? message("scatterChart.y");
   const sizeLabel = explicitSizeLabel ?? message("scatterChart.size");
 
+  const otherLabel = message("chart.other");
+
   const { points, seriesList } = useMemo(() => {
     const getX = resolveAccessor<T, number>(x, "x");
     const getY = resolveAccessor<T, number>(y, "y");
@@ -153,9 +173,16 @@ export function ScatterChart<T = ScatterChartDatum>({
     const getId = resolveAccessor<T, string | undefined>(id, "id");
     const getPointLabel = resolveAccessor<T, string | undefined>(pointLabel, "label");
 
-    const seriesIndexMap = new Map<string, number>();
-    const list: string[] = [];
-    const parsed: ParsedPoint<T>[] = [];
+    const rawSeriesOrder: string[] = [];
+    const rawSeriesSet = new Set<string>();
+    const rawEntries: Array<{
+      index: number;
+      datum: T;
+      xVal: number;
+      yVal: number;
+      validSize?: number;
+      seriesName: string;
+    }> = [];
 
     data.forEach((datum, index) => {
       const xVal = getX(datum, index);
@@ -172,12 +199,21 @@ export function ScatterChart<T = ScatterChartDatum>({
       const validSize =
         typeof rawSize === "number" && Number.isFinite(rawSize) ? Math.max(0, rawSize) : undefined;
       const seriesName = getSeries ? String(getSeries(datum, index) ?? label) : label;
-      let sIdx = seriesIndexMap.get(seriesName);
-      if (sIdx === undefined) {
-        sIdx = list.length;
-        seriesIndexMap.set(seriesName, sIdx);
-        list.push(seriesName);
+      if (!rawSeriesSet.has(seriesName)) {
+        rawSeriesSet.add(seriesName);
+        rawSeriesOrder.push(seriesName);
       }
+      rawEntries.push({ index, datum, xVal, yVal, validSize, seriesName });
+    });
+
+    const isGrouped = rawSeriesOrder.length > MAX_CATEGORICAL_SERIES;
+    const primarySeries = isGrouped ? rawSeriesOrder.slice(0, MAX_CATEGORICAL_SERIES - 1) : rawSeriesOrder;
+    const primaryIndexMap = new Map(primarySeries.map((name, idx) => [name, idx]));
+    const legendSeries = isGrouped ? [...primarySeries, otherLabel] : primarySeries;
+
+    const parsed: ParsedPoint<T>[] = rawEntries.map(({ index, datum, xVal, yVal, validSize, seriesName }) => {
+      const primaryIdx = primaryIndexMap.get(seriesName);
+      const sIdx = primaryIdx !== undefined ? primaryIdx : MAX_CATEGORICAL_SERIES - 1;
       const rawId = getId(datum, index);
       const rawLabel = getPointLabel(datum, index);
       const pointId = rawId !== undefined && String(rawId) !== "" ? String(rawId) : `pt-${index}`;
@@ -187,7 +223,7 @@ export function ScatterChart<T = ScatterChartDatum>({
           : rawId !== undefined && String(rawId) !== ""
             ? String(rawId)
             : `${seriesName} #${index + 1}`;
-      parsed.push({
+      return {
         id: pointId,
         label: displayLabel,
         index,
@@ -198,11 +234,11 @@ export function ScatterChart<T = ScatterChartDatum>({
         seriesName,
         seriesIndex: sIdx,
         color: chartColor(sIdx),
-      });
+      };
     });
 
-    return { points: parsed, seriesList: list };
-  }, [data, x, y, size, series, id, pointLabel, label]);
+    return { points: parsed, seriesList: legendSeries };
+  }, [data, x, y, size, series, id, pointLabel, label, otherLabel]);
 
   const isDataEmpty = points.length === 0;
   const hasBubbles = Boolean(size) && points.some((p) => p.size !== undefined);
@@ -251,6 +287,7 @@ export function ScatterChart<T = ScatterChartDatum>({
     }
 
     const behavior = zoom<SVGSVGElement, unknown>()
+      .filter(d3ZoomFilter)
       .scaleExtent([minZoom, maxZoom])
       .extent([
         [pad.left, pad.top],
@@ -325,6 +362,16 @@ export function ScatterChart<T = ScatterChartDatum>({
   const activePoint = visiblePoints.find((p) => p.id === activeId) ?? null;
   const activeFocusIndex = visiblePoints.length > 0 ? Math.min(focusedIndex, visiblePoints.length - 1) : 0;
 
+  useLayoutEffect(() => {
+    if (!keepOverlayFocusRef.current) return;
+    keepOverlayFocusRef.current = false;
+    const overlay = overlayRef.current;
+    if (!overlay || typeof document === "undefined") return;
+    if (!overlay.contains(document.activeElement)) {
+      hitRefs.current[activeFocusIndex]?.focus();
+    }
+  }, [transform, visiblePoints.length, activeFocusIndex]);
+
   function handlePointKeyDown(event: KeyboardEvent<HTMLButtonElement>, index: number, point: ParsedPoint<T>) {
     if (event.key === "Escape") {
       setPinnedId(null);
@@ -333,16 +380,19 @@ export function ScatterChart<T = ScatterChartDatum>({
     }
     if (zoomable && (event.key === "+" || event.key === "=")) {
       event.preventDefault();
+      keepOverlayFocusRef.current = true;
       applyZoomFactor(1.25);
       return;
     }
     if (zoomable && (event.key === "-" || event.key === "_")) {
       event.preventDefault();
+      keepOverlayFocusRef.current = true;
       applyZoomFactor(0.8);
       return;
     }
     if (zoomable && event.key === "0") {
       event.preventDefault();
+      keepOverlayFocusRef.current = true;
       resetZoom();
       return;
     }
@@ -652,7 +702,12 @@ export function ScatterChart<T = ScatterChartDatum>({
           </g>
         </svg>
 
-        <div className="kl-chart__overlay" role="group" aria-label={message("chart.points", { label })}>
+        <div
+          ref={overlayRef}
+          className="kl-chart__overlay"
+          role="group"
+          aria-label={message("chart.points", { label })}
+        >
           {visiblePoints.map((pt, idx) => {
             const xPct = (pt.cx / width) * 100;
             const yPct = (pt.cy / height) * 100;

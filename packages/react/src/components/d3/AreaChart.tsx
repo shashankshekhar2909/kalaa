@@ -23,6 +23,7 @@ import {
   useChartWidth,
 } from "../charts/scales";
 import {
+  MAX_CATEGORICAL_SERIES,
   formatAxisValue,
   resolveAccessor,
   titleToLabel,
@@ -167,7 +168,7 @@ export function AreaChart<T = Record<string, unknown>>({
   const rawSeries: ReadonlyArray<AreaChartSeries<T>> =
     series && series.length > 0 ? series : data && data.length > 0 ? [{ id: "series-0", label, data }] : [];
 
-  const parsedSeries = rawSeries.map((s, sIdx) => {
+  const rawParsedSeries = rawSeries.map((s, sIdx) => {
     const pts: Array<{ xRaw: AreaChartXValue; xNum: number; y: number }> = [];
     s.data.forEach((datum, idx) => {
       const xRaw = getX(datum, idx);
@@ -185,6 +186,37 @@ export function AreaChart<T = Record<string, unknown>>({
       points: pts,
     };
   });
+
+  const parsedSeries =
+    rawParsedSeries.length > MAX_CATEGORICAL_SERIES
+      ? (() => {
+          const primary = rawParsedSeries.slice(0, MAX_CATEGORICAL_SERIES - 1);
+          const excess = rawParsedSeries.slice(MAX_CATEGORICAL_SERIES - 1);
+          const otherByX = new Map<number, { xRaw: AreaChartXValue; y: number }>();
+          for (const s of excess) {
+            for (const pt of s.points) {
+              const existing = otherByX.get(pt.xNum);
+              if (existing) {
+                existing.y += pt.y;
+              } else {
+                otherByX.set(pt.xNum, { xRaw: pt.xRaw, y: pt.y });
+              }
+            }
+          }
+          const otherPoints = Array.from(otherByX.entries())
+            .sort(([a], [b]) => a - b)
+            .map(([xNum, val]) => ({ xRaw: val.xRaw, xNum, y: val.y }));
+          return [
+            ...primary,
+            {
+              id: "__other__",
+              label: message("chart.other"),
+              color: chartColor(MAX_CATEGORICAL_SERIES - 1),
+              points: otherPoints,
+            },
+          ];
+        })()
+      : rawParsedSeries;
 
   const allPoints = parsedSeries.flatMap((s) => s.points);
   const isDataEmpty = allPoints.length === 0;

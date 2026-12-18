@@ -2,6 +2,22 @@ import type { ReactNode } from "react";
 import type { ChartFrameProps } from "../charts/ChartFrame";
 import { formatChartNumber } from "../charts/scales";
 
+/** Maximum distinct categorical series colours before excess series are grouped into "Other". */
+export const MAX_CATEGORICAL_SERIES = 8;
+
+/**
+ * Filter for `d3-zoom` that requires Ctrl/Cmd for wheel zooming so plain wheel events
+ * scroll the page naturally, while keeping mouse dragging and touch gestures working.
+ */
+export function d3ZoomFilter(event: Event): boolean {
+  if (event.type === "wheel") {
+    const wheelEvent = event as WheelEvent;
+    return Boolean(wheelEvent.ctrlKey || wheelEvent.metaKey);
+  }
+  const mouseEvent = event as MouseEvent;
+  return !mouseEvent.ctrlKey && !mouseEvent.button;
+}
+
 /** Key on datum `T` or extractor function returning `R`. */
 export type Accessor<T, R> = keyof T | ((datum: T, index: number) => R);
 

@@ -37,13 +37,13 @@ export default {
     docs: {
       description: {
         component:
-          'Responsive D3 force-directed network graph (`d3-force`, `d3-drag`, `d3-zoom`) wrapped in a Kalaa `ChartFrame`. Colours groups with Kalaa chart tokens and distinct markers, highlights neighbours on hover or focus, supports directed link arrows, dragging, pan/zoom, settled layouts under `prefers-reduced-motion`, Tab + Enter keyboard navigation, and a "Show data" Kalaa Table toggle.\n\n**Do:** enable `directed` when dependency direction matters and keep networks under ~40 nodes for legibility. **Don\'t:** omit group legends or rely on animation to convey state.\n\n**Usage**\n\n```tsx\nimport { ForceGraph } from "@kalaa/react/d3";\n\n<ForceGraph\n  title="Service dependency graph"\n  nodes={[{ id: "api", label: "API", group: "Core" }, { id: "db", label: "DB", group: "Data" }]}\n  links={[{ source: "api", target: "db" }]}\n  directed\n/>\n```',
+          'Responsive D3 force-directed network graph (`d3-force`, `d3-drag`, `d3-zoom`) wrapped in a Kalaa `ChartFrame`. Colours groups with Kalaa chart tokens and distinct markers, highlights neighbours on hover or focus, supports directed link arrows, dragging, Ctrl/Cmd+wheel pan/zoom, a Pause/Resume simulation control (hidden under `prefers-reduced-motion`), roving tabindex + arrow-key + Enter navigation, and a "Show data" Kalaa Table toggle.\n\n**Do:** enable `directed` when dependency direction matters and keep networks under ~40 nodes for legibility. **Don\'t:** omit group legends or rely on animation to convey state.\n\n**Usage**\n\n```tsx\nimport { ForceGraph } from "@kalaa/react/d3";\n\n<ForceGraph\n  title="Service dependency graph"\n  nodes={[{ id: "api", label: "API", group: "Core" }, { id: "db", label: "DB", group: "Data" }]}\n  links={[{ source: "api", target: "db" }]}\n  directed\n/>\n```',
       },
     },
   },
   args: {
     title: "Service dependency topology",
-    description: "Hover or Tab through nodes to highlight direct neighbours; drag nodes or zoom to inspect",
+    description: "Use arrow keys or hover to highlight direct neighbours; drag nodes or Ctrl+wheel to zoom",
     nodes: TOPOLOGY_NODES,
     links: TOPOLOGY_LINKS,
     directed: true,
