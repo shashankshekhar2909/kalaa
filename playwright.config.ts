@@ -12,12 +12,12 @@ export default defineConfig({
     {
       command: "node scripts/serve-static.mjs apps/storybook/storybook-static 6200",
       url: "http://127.0.0.1:6200/index.json",
-      reuseExistingServer: true,
+      reuseExistingServer: process.env.PW_REUSE_SERVER === "1",
     },
     {
       command: "node scripts/serve-static.mjs apps/site/dist 6210",
       url: "http://127.0.0.1:6210/index.html",
-      reuseExistingServer: true,
+      reuseExistingServer: process.env.PW_REUSE_SERVER === "1",
     },
   ],
 });
