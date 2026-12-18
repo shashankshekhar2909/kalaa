@@ -247,7 +247,7 @@ describe("DataGrid component", () => {
     }
   });
 
-  it("cycles sorting asc -> desc -> none with click and keyboard, and supports Shift+click multi-sort", async () => {
+  it("cycles single-column sorting asc -> desc -> none with click and keyboard", async () => {
     const user = userEvent.setup();
     render(<DataGrid caption="Products" rows={sampleProducts} columns={baseColumns} />);
 
@@ -256,33 +256,177 @@ describe("DataGrid component", () => {
 
     expect(priceHeader).toHaveAttribute("aria-sort", "none");
 
-    // Keyboard Enter sorts ascending
     priceBtn.focus();
     await user.keyboard("{Enter}");
     expect(priceHeader).toHaveAttribute("aria-sort", "ascending");
     let dataRows = screen.getAllByRole("row").slice(1);
     expect(dataRows[0]).toHaveTextContent("Assam Black Tea");
 
-    // Shift+click Stock adds secondary sort (asc -> desc)
-    const stockHeader = screen.getByRole("columnheader", { name: /Stock/i });
-    const stockBtn = within(stockHeader).getByRole("button");
-    fireEvent.click(stockBtn, { shiftKey: true });
-    expect(stockHeader).toHaveAttribute("aria-sort", "ascending");
-    expect(priceHeader).toHaveAttribute("aria-sort", "ascending");
-    // Priority badges 1 and 2 appear
-    expect(within(priceBtn).getByText("1")).toBeInTheDocument();
-    expect(within(stockBtn).getByText("2")).toBeInTheDocument();
-
-    // Plain click on Price cycles to descending and clears secondary sort
     await user.click(priceBtn);
     expect(priceHeader).toHaveAttribute("aria-sort", "descending");
-    expect(stockHeader).toHaveAttribute("aria-sort", "none");
     dataRows = screen.getAllByRole("row").slice(1);
     expect(dataRows[0]).toHaveTextContent("Basmati Rice 5 kg");
 
-    // Next click returns to none
     await user.click(priceBtn);
     expect(priceHeader).toHaveAttribute("aria-sort", "none");
+  });
+
+  it("supports multi-sort via Shift+click and Shift+Enter/Space with accessible priority text", async () => {
+    const user = userEvent.setup();
+    render(<DataGrid caption="Products" rows={sampleProducts} columns={baseColumns} />);
+
+    const priceHeader = screen.getByRole("columnheader", { name: /Price/i });
+    const priceBtn = within(priceHeader).getByRole("button");
+    const stockHeader = screen.getByRole("columnheader", { name: /Stock/i });
+    const stockBtn = within(stockHeader).getByRole("button");
+    const categoryHeader = screen.getByRole("columnheader", { name: /Category/i });
+    const categoryBtn = within(categoryHeader).getByRole("button");
+
+    await user.click(priceBtn);
+    expect(priceHeader).toHaveAttribute("aria-sort", "ascending");
+
+    // Keyboard Shift+Enter adds secondary sort
+    stockBtn.focus();
+    fireEvent.keyDown(stockBtn, { key: "Enter", shiftKey: true });
+    expect(priceHeader).toHaveAttribute("aria-sort", "ascending");
+    expect(stockHeader).toHaveAttribute("aria-sort", "ascending");
+
+    // Priority is exposed in text (not aria-hidden) in the header button's accessible name
+    expect(within(priceBtn).getByText("1")).toBeInTheDocument();
+    expect(within(stockBtn).getByText("2")).toBeInTheDocument();
+    expect(priceBtn).toHaveAccessibleName(/Price.*sort priority 1/i);
+    expect(stockBtn).toHaveAccessibleName(/Stock.*sort priority 2/i);
+
+    // Keyboard Shift+Space adds tertiary sort
+    categoryBtn.focus();
+    fireEvent.keyDown(categoryBtn, { key: " ", shiftKey: true });
+    expect(categoryHeader).toHaveAttribute("aria-sort", "ascending");
+    expect(categoryBtn).toHaveAccessibleName(/Category.*sort priority 3/i);
+
+    // Shift+click toggles Stock to descending without clearing Price
+    fireEvent.click(stockBtn, { shiftKey: true });
+    expect(stockHeader).toHaveAttribute("aria-sort", "descending");
+    expect(priceHeader).toHaveAttribute("aria-sort", "ascending");
+
+    // Plain click replaces multi-sort with single sort
+    await user.click(priceBtn);
+    expect(priceHeader).toHaveAttribute("aria-sort", "descending");
+    expect(stockHeader).toHaveAttribute("aria-sort", "none");
+    expect(categoryHeader).toHaveAttribute("aria-sort", "none");
+  });
+
+  it("supports multi-sort without modifier keys via the toolbar Sort popover", async () => {
+    const user = userEvent.setup();
+    render(<DataGrid caption="Products" rows={sampleProducts} columns={baseColumns} />);
+
+    await user.click(screen.getByRole("button", { name: "Sort" }));
+    expect(screen.getByText("No sort applied.")).toBeInTheDocument();
+
+    // Add Price, then Stock
+    const addGroup = screen.getByRole("group", { name: "Add sort column" });
+    await user.click(within(addGroup).getByRole("button", { name: "Price" }));
+    await user.click(within(addGroup).getByRole("button", { name: "Stock" }));
+
+    expect(screen.getByRole("columnheader", { name: /Price.*sort priority 1/i })).toHaveAttribute(
+      "aria-sort",
+      "ascending",
+    );
+    expect(screen.getByRole("columnheader", { name: /Stock.*sort priority 2/i })).toHaveAttribute(
+      "aria-sort",
+      "ascending",
+    );
+
+    // Toggle Stock direction to descending (breaks tie between p3 and p5 at price 245)
+    await user.click(screen.getByRole("button", { name: /Toggle Stock sort direction/i }));
+    expect(screen.getByRole("columnheader", { name: /Stock.*sort priority 2/i })).toHaveAttribute(
+      "aria-sort",
+      "descending",
+    );
+
+    // Move Stock up in priority to #1
+    await user.click(screen.getByRole("button", { name: "Move Stock up in sort priority" }));
+    expect(screen.getByRole("columnheader", { name: /Stock.*sort priority 1/i })).toHaveAttribute(
+      "aria-sort",
+      "descending",
+    );
+    expect(screen.getByRole("columnheader", { name: /Price.*sort priority 2/i })).toHaveAttribute(
+      "aria-sort",
+      "ascending",
+    );
+
+    // Remove Price from sort
+    await user.click(screen.getByRole("button", { name: "Remove Price from sort" }));
+    expect(screen.getByRole("columnheader", { name: /Price/i })).toHaveAttribute("aria-sort", "none");
+    expect(screen.getByRole("columnheader", { name: /Stock/i })).toHaveAttribute("aria-sort", "descending");
+
+    // Clear all sort
+    await user.click(screen.getByRole("button", { name: "Clear sort" }));
+    expect(screen.getByRole("columnheader", { name: /Stock/i })).toHaveAttribute("aria-sort", "none");
+  });
+
+  it("announces sort, page, and expand/collapse changes in a single debounced role=status region", () => {
+    vi.useFakeTimers();
+    try {
+      const rows: Product[] = Array.from({ length: 12 }, (_, i) => ({
+        id: `r-${i + 1}`,
+        name: `Item ${i + 1}`,
+        category: "Cat",
+        price: (i + 1) * 10,
+        stock: i,
+        notes: `Notes ${i + 1}`,
+      }));
+
+      render(
+        <DataGrid
+          caption="Announced table"
+          rows={rows}
+          columns={baseColumns}
+          defaultPageSize={5}
+          pageSizeOptions={[5, 10]}
+          getRowLabel={(r) => r.name}
+          renderExpanded={(r) => <p>{r.notes}</p>}
+        />,
+      );
+
+      // Single status live region
+      const statusRegions = screen.getAllByRole("status");
+      expect(statusRegions).toHaveLength(1);
+      const status = statusRegions[0];
+
+      // Rapid double-click on Price sort debounces to final descending state
+      const priceBtn = within(screen.getByRole("columnheader", { name: /Price/i })).getByRole("button");
+      fireEvent.click(priceBtn);
+      fireEvent.click(priceBtn);
+      expect(status).toHaveTextContent("");
+      act(() => {
+        vi.advanceTimersByTime(150);
+      });
+      expect(status).toHaveTextContent("Sorted by Price, sorted descending");
+
+      // Page change announces page
+      fireEvent.click(screen.getByRole("button", { name: "Next page" }));
+      act(() => {
+        vi.advanceTimersByTime(150);
+      });
+      expect(status).toHaveTextContent("Page 2 of 3");
+
+      // Row expand and collapse announce row label
+      const expandBtn = screen.getAllByRole("button", { name: /Expand row Item/i })[0];
+      const rowName = expandBtn.getAttribute("aria-label")!.replace("Expand row ", "");
+      fireEvent.click(expandBtn);
+      act(() => {
+        vi.advanceTimersByTime(150);
+      });
+      expect(status).toHaveTextContent(`Row ${rowName} expanded`);
+
+      fireEvent.click(screen.getByRole("button", { name: `Collapse row ${rowName}` }));
+      act(() => {
+        vi.advanceTimersByTime(150);
+      });
+      expect(status).toHaveTextContent(`Row ${rowName} collapsed`);
+    } finally {
+      vi.useRealTimers();
+    }
   });
 
   it("navigates pages with First/Previous/Next/Last and changes page size", async () => {
@@ -401,7 +545,122 @@ describe("DataGrid component", () => {
     expect(screen.getByText("Details: Second flush")).toBeInTheDocument();
   });
 
-  it("computes logical sticky offsets for pinned start/end columns and keeps scroll region keyboard-focusable", () => {
+  it("defaults getRowLabel to getRowId in expand toggle names and supports custom getRowLabel", async () => {
+    const user = userEvent.setup();
+    const { rerender } = render(
+      <DataGrid
+        caption="Default row labels"
+        rows={sampleProducts.slice(0, 2)}
+        columns={baseColumns}
+        renderExpanded={(r) => <p>Details: {r.notes}</p>}
+      />,
+    );
+
+    const defaultBtn = screen.getByRole("button", { name: "Expand row p1" });
+    await user.click(defaultBtn);
+    expect(screen.getByRole("button", { name: "Collapse row p1" })).toBeInTheDocument();
+
+    rerender(
+      <DataGrid
+        caption="Custom row labels"
+        rows={sampleProducts.slice(0, 2)}
+        columns={baseColumns}
+        getRowLabel={(r) => r.name}
+        renderExpanded={(r) => <p>Details: {r.notes}</p>}
+      />,
+    );
+    expect(screen.getByRole("button", { name: "Collapse row Café Arabica Roast" })).toBeInTheDocument();
+  });
+
+  it("renders error Banner with optional Retry, hides data rows, and localises error copy", async () => {
+    const user = userEvent.setup();
+    const onRetry = vi.fn();
+
+    const { rerender } = render(
+      <DataGrid
+        caption="Error table"
+        rows={sampleProducts}
+        columns={baseColumns}
+        error="Failed to load inventory records."
+        onRetry={onRetry}
+      />,
+    );
+
+    const alert = screen.getByRole("alert");
+    expect(alert).toHaveTextContent("Could not load rows");
+    expect(alert).toHaveTextContent("Failed to load inventory records.");
+    expect(screen.queryByText("Café Arabica Roast")).not.toBeInTheDocument();
+
+    const retryBtn = screen.getByRole("button", { name: "Retry" });
+    await user.click(retryBtn);
+    expect(onRetry).toHaveBeenCalledTimes(1);
+
+    // Without onRetry, no Retry button is rendered; Hindi locale translates heading
+    rerender(
+      <KalaaProvider locale="hi" dir="ltr" messages={messagesHi}>
+        <DataGrid caption="उत्पाद" rows={sampleProducts} columns={baseColumns} error="कनेक्शन त्रुटि" />
+      </KalaaProvider>,
+    );
+    expect(screen.getByRole("alert")).toHaveTextContent("पंक्तियाँ लोड नहीं हो सकीं");
+    expect(screen.queryByRole("button", { name: "फिर कोशिश करें" })).not.toBeInTheDocument();
+  });
+
+  it("sets aria-rowcount on table and aria-rowindex on rows in client, non-paginated, and manual modes", () => {
+    const { rerender } = render(
+      <DataGrid
+        caption="Row count client"
+        rows={sampleProducts}
+        columns={baseColumns}
+        defaultPageSize={2}
+        pageSizeOptions={[2, 5]}
+        defaultPage={2}
+      />,
+    );
+
+    const table = screen.getByRole("table", { name: "Row count client" });
+    // 1 header row + 5 total rows = 6
+    expect(table).toHaveAttribute("aria-rowcount", "6");
+    const rows = screen.getAllByRole("row");
+    expect(rows[0]).toHaveAttribute("aria-rowindex", "1");
+    // Page 2 with pageSize 2 shows items 3 and 4 -> row indices 4 and 5
+    expect(rows[1]).toHaveAttribute("aria-rowindex", "4");
+    expect(rows[2]).toHaveAttribute("aria-rowindex", "5");
+
+    // Manual mode: rowCount=42, page=2, pageSize=2 -> aria-rowcount=43, data rows 4 and 5
+    rerender(
+      <DataGrid
+        caption="Row count manual"
+        rows={sampleProducts.slice(0, 2)}
+        columns={baseColumns}
+        manual
+        rowCount={42}
+        page={2}
+        pageSize={2}
+      />,
+    );
+    expect(screen.getByRole("table", { name: "Row count manual" })).toHaveAttribute("aria-rowcount", "43");
+    const manualRows = screen.getAllByRole("row");
+    expect(manualRows[0]).toHaveAttribute("aria-rowindex", "1");
+    expect(manualRows[1]).toHaveAttribute("aria-rowindex", "4");
+    expect(manualRows[2]).toHaveAttribute("aria-rowindex", "5");
+
+    // Non-paginated mode still exposes aria-rowcount and aria-rowindex
+    rerender(
+      <DataGrid
+        caption="Row count unpaginated"
+        rows={sampleProducts}
+        columns={baseColumns}
+        paginated={false}
+      />,
+    );
+    expect(screen.getByRole("table", { name: "Row count unpaginated" })).toHaveAttribute(
+      "aria-rowcount",
+      "6",
+    );
+    expect(screen.getAllByRole("row")[5]).toHaveAttribute("aria-rowindex", "6");
+  });
+
+  it("computes logical sticky offsets and scroll-padding custom properties for pinned columns", () => {
     const pinnedCols: DataGridColumn<Product>[] = [
       { id: "id", header: "ID", accessor: "id", pin: "start", width: 80 },
       { id: "name", header: "Product", accessor: "name", pin: "start", width: 160 },
@@ -414,6 +673,8 @@ describe("DataGrid component", () => {
 
     const region = screen.getByRole("region", { name: "Wide table" });
     expect(region).toHaveAttribute("tabindex", "0");
+    expect(region.style.getPropertyValue("--kl-data-grid-scroll-pad-start")).toBe("240px");
+    expect(region.style.getPropertyValue("--kl-data-grid-scroll-pad-end")).toBe("100px");
 
     const idHeader = screen.getByRole("columnheader", { name: "ID" });
     const nameHeader = screen.getByRole("columnheader", { name: "Product" });

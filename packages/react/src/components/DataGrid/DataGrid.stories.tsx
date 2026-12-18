@@ -289,7 +289,7 @@ export default {
     docs: {
       description: {
         component:
-          'Interactive data table with global search, single and Shift+click multi-column sorting, pagination, expandable rows, sticky headers and logically pinned start/end columns. Supports controlled, uncontrolled and server-side (`manual`) modes, plus exported pure helpers (`filterRows`, `sortRows`, `paginate`).\n\n**Do:** provide a descriptive `caption`, stable `getRowId`, and explicit `width` on pinned columns. Use `manual` with `rowCount` when paging large remote datasets. **Don\'t:** use `DataGrid` for inline row editing (use `DataTable` instead) or pin so many columns that unpinned cells disappear on narrow viewports.\n\n**Usage**\n\n```tsx\nimport { DataGrid, type DataGridColumn } from "@kalaa/react";\n\ntype Product = { id: string; name: string; price: number };\nconst columns: DataGridColumn<Product>[] = [\n  { id: "name", header: "Product", accessor: "name", sortable: true },\n  { id: "price", header: "Price", accessor: "price", sortable: true, align: "end" },\n];\n\n<DataGrid caption="Catalog" rows={products} columns={columns} />\n```\n\nLoad the `@kalaa/tokens` CSS and fonts once at your app root (see Introduction, Installation).',
+          'Interactive data table with global search, single and multi-column sorting (Shift+click, Shift+Enter/Space, or the toolbar Sort menu), pagination, expandable rows, error/retry states, sticky headers and logically pinned start/end columns. Supports controlled, uncontrolled and server-side (`manual`) modes, plus exported pure helpers (`filterRows`, `sortRows`, `paginate`).\n\n**Do:** provide a descriptive `caption`, stable `getRowId`, `getRowLabel` for readable expand announcements, and explicit `width` on pinned columns. Use `manual` with `rowCount` when paging large remote datasets and `error` + `onRetry` for failed fetches. **Don\'t:** use `DataGrid` for inline row editing (use `DataTable` instead) or pin so many columns that unpinned cells disappear on narrow viewports.\n\n**Usage**\n\n```tsx\nimport { DataGrid, type DataGridColumn } from "@kalaa/react";\n\ntype Product = { id: string; name: string; price: number };\nconst columns: DataGridColumn<Product>[] = [\n  { id: "name", header: "Product", accessor: "name", sortable: true },\n  { id: "price", header: "Price", accessor: "price", sortable: true, align: "end" },\n];\n\n<DataGrid caption="Catalog" rows={products} columns={columns} />\n```\n\nLoad the `@kalaa/tokens` CSS and fonts once at your app root (see Introduction, Installation).',
       },
     },
   },
@@ -316,12 +316,15 @@ export default {
     zebra: { control: "boolean" },
     stickyHeader: { control: "boolean" },
     loading: { control: "boolean" },
+    error: { control: "text" },
+    errorTitle: { control: "text" },
     expandMode: { control: "inline-radio", options: ["multiple", "single"] },
     rows: { control: false },
     columns: { control: false },
     toolbar: { control: false },
     renderExpanded: { control: false },
     canExpand: { control: false },
+    onRetry: { action: "retried" },
     onRowClick: { action: "rowClicked" },
     onStateChange: { action: "stateChanged" },
     className: { control: false },
@@ -487,6 +490,15 @@ export const LoadingAndEmpty = {
         rows={INVENTORY}
         columns={BASIC_COLUMNS}
         defaultSearch="cardamom pods"
+        paginated={false}
+      />
+      <DataGrid<InventoryItem>
+        caption="Inventory fetch error"
+        rows={INVENTORY}
+        columns={BASIC_COLUMNS}
+        error="Timed out while fetching catalog rows from the warehouse API."
+        onRetry={() => {}}
+        searchable={false}
         paginated={false}
       />
     </div>

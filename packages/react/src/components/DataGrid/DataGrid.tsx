@@ -9,16 +9,19 @@ import {
   useState,
   type ComponentPropsWithRef,
   type CSSProperties,
+  type FocusEvent,
   type KeyboardEvent,
   type MouseEvent,
   type ReactNode,
 } from "react";
 import { useMessages } from "../../i18n/useMessage";
 import { cx } from "../../util";
+import { Banner } from "../Banner/Banner";
 import { Button } from "../Button/Button";
 import { EmptyState } from "../EmptyState/EmptyState";
 import { Icon } from "../Icon/Icon";
 import { Input } from "../Input/Input";
+import { Popover } from "../Popover/Popover";
 import { Select } from "../Select/Select";
 import { Skeleton } from "../Skeleton/Skeleton";
 import { Toolbar } from "../Toolbar/Toolbar";
@@ -89,7 +92,7 @@ export type DataGridProps<Row = Record<string, unknown>> = Omit<ComponentPropsWi
   defaultSearch?: string;
   /** Called when the active search query changes. */
   onSearchChange?: (search: string) => void;
-  /** Allow multi-column sorting via Shift+click on sortable headers. */
+  /** Allow multi-column sorting via Shift+click, Shift+Enter/Space on headers, or the toolbar Sort popover. */
   multiSort?: boolean;
   /** Controlled sort order entries. */
   sort?: readonly DataGridSortEntry[];
@@ -135,6 +138,12 @@ export type DataGridProps<Row = Record<string, unknown>> = Omit<ComponentPropsWi
   loading?: boolean;
   /** Number of skeleton rows rendered while `loading` is true. */
   loadingRows?: number;
+  /** Error message; when truthy, hides rows and displays an announced danger `Banner`. */
+  error?: ReactNode;
+  /** Heading for the error banner. Defaults to the localised error title. */
+  errorTitle?: ReactNode;
+  /** Optional retry callback; renders a Retry button inside the error banner when provided. */
+  onRetry?: () => void;
   /** Title shown when the dataset is empty. */
   emptyTitle?: ReactNode;
   /** Description shown when the dataset is empty. */
@@ -176,6 +185,13 @@ function defaultGetRowId<Row>(row: Row, index: number): string {
     }
   }
   return String(index);
+}
+
+function getColumnLabel<Row>(column: DataGridColumn<Row>): string {
+  if (column.headerLabel) return column.headerLabel;
+  if (typeof column.header === "string" && column.header.trim()) return column.header.trim();
+  if (typeof column.header === "number") return String(column.header);
+  return column.id;
 }
 
 function toCssLength(value?: number | string): string | undefined {
@@ -278,6 +294,9 @@ export function DataGrid<Row = Record<string, unknown>>({
   rowCount,
   loading = false,
   loadingRows,
+  error,
+  errorTitle: explicitErrorTitle,
+  onRetry,
   emptyTitle: explicitEmptyTitle,
   emptyDescription: explicitEmptyDescription,
   emptyAction,
@@ -302,6 +321,23 @@ export function DataGrid<Row = Record<string, unknown>>({
 
   const [inputValue, setInputValue] = useState(activeSearch);
   const debounceTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const [liveMessage, setLiveMessage] = useState("");
+  const liveTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+
+  const announce = useCallback((text: string, immediate = false) => {
+    if (liveTimerRef.current !== null) {
+      clearTimeout(liveTimerRef.current);
+      liveTimerRef.current = null;
+    }
+    if (immediate) {
+      setLiveMessage(text);
+      return;
+    }
+    liveTimerRef.current = setTimeout(() => {
+      liveTimerRef.current = null;
+      setLiveMessage(text);
+    }, 120);
+  }, []);
 
   useEffect(() => {
     if (controlledSearch !== undefined) {
@@ -317,6 +353,9 @@ export function DataGrid<Row = Record<string, unknown>>({
     return () => {
       if (debounceTimer.current !== null) {
         clearTimeout(debounceTimer.current);
+      }
+      if (liveTimerRef.current !== null) {
+        clearTimeout(liveTimerRef.current);
       }
     };
   }, []);
@@ -489,13 +528,81 @@ export function DataGrid<Row = Record<string, unknown>>({
     commitSearch("");
   };
 
+  const sortableColumns = useMemo(
+    () => orderedColumns.filter((col) => Boolean(col.sortable || col.sortFn)),
+    [orderedColumns],
+  );
+
+  const columnLabelMap = useMemo(() => {
+    const map = new Map<string, string>();
+    for (const col of orderedColumns) {
+      map.set(col.id, getColumnLabel(col));
+    }
+    return map;
+  }, [orderedColumns]);
+
+  const applySort = useCallback(
+    (nextSort: DataGridSortEntry[]) => {
+      if (controlledSort === undefined) {
+        setUncontrolledSort(nextSort);
+      }
+      onSortChange?.(nextSort);
+      emitState({ sort: nextSort });
+
+      if (nextSort.length === 0) {
+        announce(message("dataGrid.announcedSortCleared"));
+      } else if (nextSort.length === 1) {
+        const entry = nextSort[0];
+        const colLabel = columnLabelMap.get(entry.id) ?? entry.id;
+        const dirText = message(
+          entry.direction === "asc" ? "dataGrid.sortAscending" : "dataGrid.sortDescending",
+        );
+        announce(message("dataGrid.announcedSort", { column: colLabel, direction: dirText }));
+      } else {
+        const summary = nextSort
+          .map((entry) => {
+            const colLabel = columnLabelMap.get(entry.id) ?? entry.id;
+            const dirText = message(
+              entry.direction === "asc" ? "dataGrid.sortAscending" : "dataGrid.sortDescending",
+            );
+            return `${colLabel} ${dirText}`;
+          })
+          .join(", ");
+        announce(message("dataGrid.announcedSortMulti", { summary }));
+      }
+    },
+    [controlledSort, onSortChange, emitState, announce, message, columnLabelMap],
+  );
+
   const handleSort = (columnId: string, shiftKey: boolean) => {
     const nextSort = toggleSort(activeSort, columnId, multiSort && shiftKey);
-    if (controlledSort === undefined) {
-      setUncontrolledSort(nextSort);
-    }
-    onSortChange?.(nextSort);
-    emitState({ sort: nextSort });
+    applySort(nextSort);
+  };
+
+  const handleAddSortColumn = (columnId: string) => {
+    if (activeSort.some((entry) => entry.id === columnId)) return;
+    applySort([...activeSort, { id: columnId, direction: "asc" }]);
+  };
+
+  const handleToggleSortDirection = (columnId: string) => {
+    applySort(
+      activeSort.map((entry) =>
+        entry.id === columnId ? { ...entry, direction: entry.direction === "asc" ? "desc" : "asc" } : entry,
+      ),
+    );
+  };
+
+  const handleMoveSortEntry = (index: number, delta: -1 | 1) => {
+    const target = index + delta;
+    if (target < 0 || target >= activeSort.length) return;
+    const next = [...activeSort];
+    const [item] = next.splice(index, 1);
+    next.splice(target, 0, item);
+    applySort(next);
+  };
+
+  const handleRemoveSortEntry = (columnId: string) => {
+    applySort(activeSort.filter((entry) => entry.id !== columnId));
   };
 
   const handlePageChange = (nextPage: number) => {
@@ -507,6 +614,9 @@ export function DataGrid<Row = Record<string, unknown>>({
     }
     onPageChange?.(clamped);
     emitState({ page: clamped });
+    if (paginationInfo.pageCount > 0) {
+      announce(message("dataGrid.page", { page: clamped, pageCount: paginationInfo.pageCount }));
+    }
   };
 
   const handlePageSizeChange = (nextValue: string | null) => {
@@ -524,6 +634,10 @@ export function DataGrid<Row = Record<string, unknown>>({
       onPageChange?.(1);
     }
     emitState({ pageSize: parsed, page: 1 });
+    const nextPageCount = paginationInfo.total === 0 ? 0 : Math.ceil(paginationInfo.total / parsed);
+    if (nextPageCount > 0) {
+      announce(message("dataGrid.page", { page: 1, pageCount: nextPageCount }));
+    }
   };
 
   const setExpanded = (nextIds: string[]) => {
@@ -534,14 +648,19 @@ export function DataGrid<Row = Record<string, unknown>>({
     emitState({ expandedIds: nextIds });
   };
 
-  const handleToggleRow = (rowId: string) => {
+  const handleToggleRow = (rowId: string, rowLabel: string) => {
     const isOpen = expandedSet.has(rowId);
     if (expandMode === "single") {
       setExpanded(isOpen ? [] : [rowId]);
-      return;
+    } else {
+      const nextIds = isOpen ? activeExpandedIds.filter((id) => id !== rowId) : [...activeExpandedIds, rowId];
+      setExpanded(nextIds);
     }
-    const nextIds = isOpen ? activeExpandedIds.filter((id) => id !== rowId) : [...activeExpandedIds, rowId];
-    setExpanded(nextIds);
+    announce(
+      message(isOpen ? "dataGrid.announcedRowCollapsed" : "dataGrid.announcedRowExpanded", {
+        label: rowLabel,
+      }),
+    );
   };
 
   const expandableVisibleIds = useMemo(() => {
@@ -564,21 +683,62 @@ export function DataGrid<Row = Record<string, unknown>>({
     if (allVisibleExpanded) {
       const visibleSet = new Set(expandableVisibleIds);
       setExpanded(activeExpandedIds.filter((id) => !visibleSet.has(id)));
+      announce(message("dataGrid.announcedAllCollapsed"));
     } else {
       const merged = new Set(activeExpandedIds);
       for (const id of expandableVisibleIds) merged.add(id);
       setExpanded([...merged]);
+      announce(message("dataGrid.announcedAllExpanded"));
     }
   };
 
-  // Sticky offset computation & horizontal scroll edge state
+  // Sticky offset computation, scroll-padding metrics & horizontal scroll edge state
   const scrollRef = useRef<HTMLDivElement>(null);
   const headerRowRef = useRef<HTMLTableRowElement>(null);
   const headerCellRefs = useRef<Map<string, HTMLTableCellElement>>(new Map());
   const [pinOffsets, setPinOffsets] = useState<Record<string, number>>({});
+  const [scrollPadding, setScrollPadding] = useState({ start: 0, end: 0, top: 0 });
   const [scrollEdge, setScrollEdge] = useState({ start: false, end: false });
   const [viewportWidth, setViewportWidth] = useState<number>(0);
 
+  const handleScrollContainerFocus = useCallback(
+    (event: FocusEvent<HTMLDivElement>) => {
+      const container = scrollRef.current;
+      const target = event.target;
+      if (!container || !(target instanceof HTMLElement) || target === container) return;
+
+      const boxRect = container.getBoundingClientRect();
+      const elRect = target.getBoundingClientRect();
+      const isPinned = target.closest(".kl-data-grid__pinned") !== null;
+
+      if (!isPinned && (scrollPadding.start > 0 || scrollPadding.end > 0)) {
+        const isRtl =
+          typeof window !== "undefined" &&
+          typeof window.getComputedStyle === "function" &&
+          window.getComputedStyle(container).direction === "rtl";
+        const leftPad = isRtl ? scrollPadding.end : scrollPadding.start;
+        const rightPad = isRtl ? scrollPadding.start : scrollPadding.end;
+        const safeLeft = boxRect.left + leftPad;
+        const safeRight = boxRect.right - rightPad;
+
+        if (safeRight > safeLeft) {
+          if (elRect.left < safeLeft) {
+            container.scrollLeft -= safeLeft - elRect.left + 8;
+          } else if (elRect.right > safeRight) {
+            container.scrollLeft += elRect.right - safeRight + 8;
+          }
+        }
+      }
+
+      if (scrollPadding.top > 0 && target.closest("thead") === null) {
+        const safeTop = boxRect.top + scrollPadding.top;
+        if (elRect.top < safeTop) {
+          container.scrollTop -= safeTop - elRect.top + 8;
+        }
+      }
+    },
+    [scrollPadding],
+  );
   const setHeaderCellRef = useCallback(
     (key: string) => (node: HTMLTableCellElement | null) => {
       if (node) headerCellRefs.current.set(key, node);
@@ -588,37 +748,40 @@ export function DataGrid<Row = Record<string, unknown>>({
   );
 
   const measurePinOffsets = useCallback(() => {
-    if (!hasStartPin && !hasEndPin) {
-      setPinOffsets((prev) => (Object.keys(prev).length === 0 ? prev : {}));
-      return;
-    }
     const next: Record<string, number> = {};
-
     let startAccum = 0;
-    if (pinExpandColumn) {
-      next[EXPAND_COL_KEY] = startAccum;
-      const expandEl = headerCellRefs.current.get(EXPAND_COL_KEY);
-      const measured = expandEl ? Math.round(expandEl.getBoundingClientRect().width) : 0;
-      startAccum += measured > 0 ? measured : EXPAND_COL_WIDTH;
-    }
-
-    for (const col of orderedColumns) {
-      if (col.pin !== "start") continue;
-      next[col.id] = startAccum;
-      const el = headerCellRefs.current.get(col.id);
-      const measured = el ? Math.round(el.getBoundingClientRect().width) : 0;
-      startAccum += measured > 0 ? measured : parsePixelFallback(col.width);
-    }
-
     let endAccum = 0;
-    for (let i = orderedColumns.length - 1; i >= 0; i--) {
-      const col = orderedColumns[i];
-      if (col.pin !== "end") continue;
-      next[col.id] = endAccum;
-      const el = headerCellRefs.current.get(col.id);
-      const measured = el ? Math.round(el.getBoundingClientRect().width) : 0;
-      endAccum += measured > 0 ? measured : parsePixelFallback(col.width);
+
+    if (hasStartPin || hasEndPin) {
+      if (pinExpandColumn) {
+        next[EXPAND_COL_KEY] = startAccum;
+        const expandEl = headerCellRefs.current.get(EXPAND_COL_KEY);
+        const measured = expandEl ? Math.round(expandEl.getBoundingClientRect().width) : 0;
+        startAccum += measured > 0 ? measured : EXPAND_COL_WIDTH;
+      }
+
+      for (const col of orderedColumns) {
+        if (col.pin !== "start") continue;
+        next[col.id] = startAccum;
+        const el = headerCellRefs.current.get(col.id);
+        const measured = el ? Math.round(el.getBoundingClientRect().width) : 0;
+        startAccum += measured > 0 ? measured : parsePixelFallback(col.width);
+      }
+
+      for (let i = orderedColumns.length - 1; i >= 0; i--) {
+        const col = orderedColumns[i];
+        if (col.pin !== "end") continue;
+        next[col.id] = endAccum;
+        const el = headerCellRefs.current.get(col.id);
+        const measured = el ? Math.round(el.getBoundingClientRect().width) : 0;
+        endAccum += measured > 0 ? measured : parsePixelFallback(col.width);
+      }
     }
+
+    const headerHeight =
+      stickyHeader && headerRowRef.current
+        ? Math.round(headerRowRef.current.getBoundingClientRect().height)
+        : 0;
 
     setPinOffsets((prev) => {
       const prevKeys = Object.keys(prev);
@@ -628,7 +791,13 @@ export function DataGrid<Row = Record<string, unknown>>({
       }
       return next;
     });
-  }, [hasStartPin, hasEndPin, pinExpandColumn, orderedColumns]);
+
+    setScrollPadding((prev) =>
+      prev.start === startAccum && prev.end === endAccum && prev.top === headerHeight
+        ? prev
+        : { start: startAccum, end: endAccum, top: headerHeight },
+    );
+  }, [hasStartPin, hasEndPin, pinExpandColumn, orderedColumns, stickyHeader]);
 
   const updateScrollEdge = useCallback(() => {
     const el = scrollRef.current;
@@ -677,16 +846,34 @@ export function DataGrid<Row = Record<string, unknown>>({
   const totalColumnCount = orderedColumns.length + (hasExpand ? 1 : 0);
   const trimmedSearch = activeSearch.trim();
   const hasSearchQuery = trimmedSearch.length > 0;
-  const isNoResults = !loading && hasSearchQuery && paginationInfo.total === 0;
-  const isEmpty = !loading && !hasSearchQuery && paginationInfo.total === 0;
+  const hasError = error !== undefined && error !== null && error !== false && error !== "";
+  const isLoading = !hasError && loading;
+  const isNoResults = !isLoading && !hasError && hasSearchQuery && paginationInfo.total === 0;
+  const isEmpty = !isLoading && !hasError && !hasSearchQuery && paginationInfo.total === 0;
+  const resolvedErrorTitle =
+    explicitErrorTitle === undefined ? message("dataGrid.errorTitle") : explicitErrorTitle;
+  const totalTableRows = hasError ? 1 : paginationInfo.total + 1;
+  const baseDataRowIndex = (paginationInfo.start > 0 ? paginationInfo.start : 1) + 1;
 
-  const liveAnnouncement = loading
-    ? message("dataGrid.loading")
-    : hasSearchQuery
-      ? paginationInfo.total === 0
-        ? message("dataGrid.noResultsTitle", { query: trimmedSearch })
-        : message("dataGrid.resultCount", { count: paginationInfo.total })
-      : "";
+  // Announce search results when activeSearch changes (search input is already debounced)
+  const prevSearchRef = useRef(trimmedSearch);
+  useEffect(() => {
+    if (prevSearchRef.current === trimmedSearch) return;
+    prevSearchRef.current = trimmedSearch;
+    if (hasError || isLoading) return;
+    if (trimmedSearch.length > 0) {
+      announce(
+        paginationInfo.total === 0
+          ? message("dataGrid.noResultsTitle", { query: trimmedSearch })
+          : message("dataGrid.resultCount", { count: paginationInfo.total }),
+        true,
+      );
+    } else {
+      announce(message("dataGrid.resultCount", { count: paginationInfo.total }), true);
+    }
+  }, [trimmedSearch, paginationInfo.total, hasError, isLoading, announce, message]);
+
+  const liveAnnouncement = hasError ? "" : isLoading ? message("dataGrid.loading") : liveMessage;
 
   const normalizedPageSizeOptions = useMemo(() => {
     const set = new Set<number>(pageSizeOptions);
@@ -695,7 +882,12 @@ export function DataGrid<Row = Record<string, unknown>>({
   }, [pageSizeOptions, activePageSize]);
 
   const skeletonRowCount = loadingRows ?? Math.min(Math.max(activePageSize, 3), 5);
-  const showToolbar = searchable || toolbar != null;
+  const showSortMenu = multiSort && sortableColumns.length > 0;
+  const availableSortColumns = useMemo(() => {
+    const activeSet = new Set(activeSort.map((entry) => entry.id));
+    return sortableColumns.filter((col) => !activeSet.has(col.id));
+  }, [sortableColumns, activeSort]);
+  const showToolbar = searchable || showSortMenu || toolbar != null;
 
   const getCellStyle = (col: DataGridColumn<Row>): CSSProperties => {
     const style: CSSProperties = {};
@@ -766,6 +958,111 @@ export function DataGrid<Row = Record<string, unknown>>({
               )}
             </div>
           )}
+          {showSortMenu && (
+            <Popover
+              className="kl-data-grid__sort-popover"
+              title={message("dataGrid.sortTitle")}
+              trigger={
+                <Button
+                  size="sm"
+                  className="kl-data-grid__sort-menu-trigger"
+                  disabled={isLoading || hasError}
+                >
+                  {activeSort.length > 0
+                    ? message("dataGrid.sortButtonCount", { count: activeSort.length })
+                    : message("dataGrid.sortButton")}
+                </Button>
+              }
+            >
+              <div className="kl-data-grid__sort-panel">
+                {activeSort.length === 0 ? (
+                  <p className="kl-data-grid__sort-empty">{message("dataGrid.sortEmpty")}</p>
+                ) : (
+                  <ol className="kl-data-grid__sort-list">
+                    {activeSort.map((entry, idx) => {
+                      const colLabel = columnLabelMap.get(entry.id) ?? entry.id;
+                      const dirLabel = message(
+                        entry.direction === "asc" ? "dataGrid.sortAscShort" : "dataGrid.sortDescShort",
+                      );
+                      return (
+                        <li key={entry.id} className="kl-data-grid__sort-item">
+                          <span className="kl-data-grid__sort-order" aria-hidden="true">
+                            {idx + 1}
+                          </span>
+                          <span className="kl-data-grid__sort-item-name">{colLabel}</span>
+                          <div className="kl-data-grid__sort-item-actions">
+                            <Button
+                              size="sm"
+                              className="kl-data-grid__sort-dir-btn"
+                              aria-label={message("dataGrid.sortToggleDirection", {
+                                column: colLabel,
+                                direction: dirLabel,
+                              })}
+                              onClick={() => handleToggleSortDirection(entry.id)}
+                            >
+                              {dirLabel}
+                            </Button>
+                            <Button
+                              size="sm"
+                              className="kl-data-grid__sort-icon-btn"
+                              aria-label={message("dataGrid.sortMoveUp", { column: colLabel })}
+                              disabled={idx === 0}
+                              onClick={() => handleMoveSortEntry(idx, -1)}
+                            >
+                              <Icon name="chevron-up" size="sm" />
+                            </Button>
+                            <Button
+                              size="sm"
+                              className="kl-data-grid__sort-icon-btn"
+                              aria-label={message("dataGrid.sortMoveDown", { column: colLabel })}
+                              disabled={idx === activeSort.length - 1}
+                              onClick={() => handleMoveSortEntry(idx, 1)}
+                            >
+                              <Icon name="chevron-down" size="sm" />
+                            </Button>
+                            <Button
+                              size="sm"
+                              className="kl-data-grid__sort-icon-btn"
+                              aria-label={message("dataGrid.sortRemove", { column: colLabel })}
+                              onClick={() => handleRemoveSortEntry(entry.id)}
+                            >
+                              <Icon name="close" size="sm" />
+                            </Button>
+                          </div>
+                        </li>
+                      );
+                    })}
+                  </ol>
+                )}
+
+                {availableSortColumns.length > 0 && (
+                  <div className="kl-data-grid__sort-add">
+                    <span className="kl-data-grid__sort-add-label">{message("dataGrid.sortAddColumn")}</span>
+                    <div
+                      className="kl-data-grid__sort-add-list"
+                      role="group"
+                      aria-label={message("dataGrid.sortAddColumn")}
+                    >
+                      {availableSortColumns.map((col) => (
+                        <Button key={col.id} size="sm" onClick={() => handleAddSortColumn(col.id)}>
+                          <Icon name="plus" size="sm" />
+                          {getColumnLabel(col)}
+                        </Button>
+                      ))}
+                    </div>
+                  </div>
+                )}
+
+                {activeSort.length > 0 && (
+                  <div className="kl-data-grid__sort-footer">
+                    <Button size="sm" onClick={() => applySort([])}>
+                      {message("dataGrid.sortClear")}
+                    </Button>
+                  </div>
+                )}
+              </div>
+            </Popover>
+          )}
         </Toolbar>
       )}
 
@@ -780,6 +1077,15 @@ export function DataGrid<Row = Record<string, unknown>>({
           {
             ...(maxHeight !== undefined ? { maxBlockSize: toCssLength(maxHeight) } : undefined),
             ...(viewportWidth > 0 ? { "--kl-data-grid-viewport-width": `${viewportWidth}px` } : undefined),
+            ...(scrollPadding.start > 0
+              ? { "--kl-data-grid-scroll-pad-start": `${scrollPadding.start}px` }
+              : undefined),
+            ...(scrollPadding.end > 0
+              ? { "--kl-data-grid-scroll-pad-end": `${scrollPadding.end}px` }
+              : undefined),
+            ...(scrollPadding.top > 0
+              ? { "--kl-data-grid-scroll-pad-top": `${scrollPadding.top}px` }
+              : undefined),
           } as CSSProperties
         }
         tabIndex={0}
@@ -788,13 +1094,18 @@ export function DataGrid<Row = Record<string, unknown>>({
         data-scrolled-start={scrollEdge.start ? "true" : undefined}
         data-scrolled-end={scrollEdge.end ? "true" : undefined}
         onScroll={updateScrollEdge}
+        onFocus={handleScrollContainerFocus}
       >
-        <table className="kl-data-grid__table" aria-busy={loading || undefined}>
+        <table
+          className="kl-data-grid__table"
+          aria-busy={isLoading || undefined}
+          aria-rowcount={totalTableRows}
+        >
           <caption className={hideCaption ? "kl-data-grid__caption--hidden" : "kl-data-grid__caption"}>
             {caption}
           </caption>
           <thead>
-            <tr ref={headerRowRef}>
+            <tr ref={headerRowRef} aria-rowindex={1}>
               {hasExpand && (
                 <th
                   ref={setHeaderCellRef(EXPAND_COL_KEY)}
@@ -808,7 +1119,7 @@ export function DataGrid<Row = Record<string, unknown>>({
                     pinExpandColumn ? { insetInlineStart: `${pinOffsets[EXPAND_COL_KEY] ?? 0}px` } : undefined
                   }
                 >
-                  {expandMode === "multiple" && expandableVisibleIds.length > 0 && !loading ? (
+                  {expandMode === "multiple" && expandableVisibleIds.length > 0 && !isLoading && !hasError ? (
                     <button
                       type="button"
                       className="kl-data-grid__expand-btn"
@@ -871,15 +1182,26 @@ export function DataGrid<Row = Record<string, unknown>>({
                           sortEntry && "kl-data-grid__sort-btn--active",
                         )}
                         onClick={(event) => handleSort(col.id, event.shiftKey)}
+                        onKeyDown={(event) => {
+                          if ((event.key === "Enter" || event.key === " ") && event.shiftKey) {
+                            event.preventDefault();
+                            handleSort(col.id, true);
+                          }
+                        }}
                       >
                         <span className="kl-data-grid__header-text">{col.header}</span>
                         <span className="kl-data-grid__sort-indicator" aria-hidden="true">
                           {sortEntry?.direction === "asc" ? "↑" : sortEntry?.direction === "desc" ? "↓" : "↕"}
                         </span>
                         {sortEntry && activeSort.length > 1 && (
-                          <span className="kl-data-grid__sort-order" aria-hidden="true">
-                            {sortIndex + 1}
-                          </span>
+                          <>
+                            <span className="kl-data-grid__sort-order" aria-hidden="true">
+                              {sortIndex + 1}
+                            </span>
+                            <span className="kl-data-grid__sr-only">
+                              {`, ${message("dataGrid.sortPriority", { priority: sortIndex + 1 })}`}
+                            </span>
+                          </>
                         )}
                       </button>
                     ) : (
@@ -892,7 +1214,27 @@ export function DataGrid<Row = Record<string, unknown>>({
           </thead>
 
           <tbody>
-            {loading &&
+            {hasError && (
+              <tr className="kl-data-grid__state-row">
+                <td colSpan={totalColumnCount} className="kl-data-grid__state-cell kl-data-grid__error-cell">
+                  <Banner
+                    tone="danger"
+                    title={resolvedErrorTitle}
+                    actions={
+                      onRetry ? (
+                        <Button size="sm" onClick={onRetry}>
+                          {message("dataGrid.retry")}
+                        </Button>
+                      ) : undefined
+                    }
+                  >
+                    {error}
+                  </Banner>
+                </td>
+              </tr>
+            )}
+
+            {isLoading &&
               Array.from({ length: skeletonRowCount }, (_, rowIdx) => (
                 <tr key={`skeleton-${rowIdx}`} className="kl-data-grid__row kl-data-grid__row--loading">
                   {hasExpand && (
@@ -967,7 +1309,8 @@ export function DataGrid<Row = Record<string, unknown>>({
               </tr>
             )}
 
-            {!loading &&
+            {!isLoading &&
+              !hasError &&
               visibleRows.map((row, rowIndex) => {
                 const rowId = getRowId(row, rowIndex);
                 const rowLabel = getRowLabel ? getRowLabel(row, rowIndex) : rowId;
@@ -978,6 +1321,7 @@ export function DataGrid<Row = Record<string, unknown>>({
                 return (
                   <Fragment key={rowId}>
                     <tr
+                      aria-rowindex={baseDataRowIndex + rowIndex}
                       className={cx(
                         "kl-data-grid__row",
                         rowIndex % 2 === 1 && "kl-data-grid__row--alt",
@@ -1017,7 +1361,7 @@ export function DataGrid<Row = Record<string, unknown>>({
                                   ? message("dataGrid.collapseRow", { label: rowLabel })
                                   : message("dataGrid.expandRow", { label: rowLabel })
                               }
-                              onClick={() => handleToggleRow(rowId)}
+                              onClick={() => handleToggleRow(rowId, rowLabel)}
                             >
                               <Icon
                                 name={isExpanded ? "chevron-down" : "chevron-right"}
@@ -1081,7 +1425,7 @@ export function DataGrid<Row = Record<string, unknown>>({
               options={normalizedPageSizeOptions}
               value={String(activePageSize)}
               onValueChange={handlePageSizeChange}
-              disabled={loading}
+              disabled={isLoading || hasError}
             />
           </div>
 
@@ -1100,7 +1444,7 @@ export function DataGrid<Row = Record<string, unknown>>({
               size="sm"
               className="kl-data-grid__page-btn"
               aria-label={message("dataGrid.firstPage")}
-              disabled={loading || paginationInfo.pageCount === 0 || paginationInfo.page <= 1}
+              disabled={isLoading || hasError || paginationInfo.pageCount === 0 || paginationInfo.page <= 1}
               onClick={() => handlePageChange(1)}
             >
               <FirstPageGlyph />
@@ -1109,7 +1453,7 @@ export function DataGrid<Row = Record<string, unknown>>({
               size="sm"
               className="kl-data-grid__page-btn"
               aria-label={message("dataGrid.previousPage")}
-              disabled={loading || paginationInfo.pageCount === 0 || paginationInfo.page <= 1}
+              disabled={isLoading || hasError || paginationInfo.pageCount === 0 || paginationInfo.page <= 1}
               onClick={() => handlePageChange(paginationInfo.page - 1)}
             >
               <Icon name="chevron-left" size="sm" className="kl-data-grid__dir-icon" />
@@ -1129,7 +1473,10 @@ export function DataGrid<Row = Record<string, unknown>>({
               className="kl-data-grid__page-btn"
               aria-label={message("dataGrid.nextPage")}
               disabled={
-                loading || paginationInfo.pageCount === 0 || paginationInfo.page >= paginationInfo.pageCount
+                isLoading ||
+                hasError ||
+                paginationInfo.pageCount === 0 ||
+                paginationInfo.page >= paginationInfo.pageCount
               }
               onClick={() => handlePageChange(paginationInfo.page + 1)}
             >
@@ -1140,7 +1487,10 @@ export function DataGrid<Row = Record<string, unknown>>({
               className="kl-data-grid__page-btn"
               aria-label={message("dataGrid.lastPage")}
               disabled={
-                loading || paginationInfo.pageCount === 0 || paginationInfo.page >= paginationInfo.pageCount
+                isLoading ||
+                hasError ||
+                paginationInfo.pageCount === 0 ||
+                paginationInfo.page >= paginationInfo.pageCount
               }
               onClick={() => handlePageChange(paginationInfo.pageCount)}
             >

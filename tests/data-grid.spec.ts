@@ -69,6 +69,85 @@ test("pins start/end columns with logical sticky offsets and scrolled edge marke
   await expect(region).toHaveAttribute("data-scrolled-start", "true");
 });
 
+test("applies scroll-padding and keeps focused controls uncovered while tabbing a scrolled-right grid", async ({
+  page,
+}) => {
+  await page.goto("/iframe.html?id=components-datagrid--pinned-columns-wide&viewMode=story");
+  const region = page.getByRole("region", { name: "Warehouse stock ledger" });
+  await expect(region).toBeVisible();
+
+  const padMetrics = await region.evaluate((el) => {
+    const cs = getComputedStyle(el);
+    return {
+      inlineStart: Number.parseFloat(cs.scrollPaddingInlineStart),
+      inlineEnd: Number.parseFloat(cs.scrollPaddingInlineEnd),
+      top: Number.parseFloat(cs.scrollPaddingTop),
+    };
+  });
+  expect(padMetrics.inlineStart).toBeGreaterThan(250);
+  expect(padMetrics.inlineEnd).toBeGreaterThan(100);
+  expect(padMetrics.top).toBeGreaterThan(20);
+
+  // Scroll right so early unpinned columns sit behind start-pinned columns
+  await region.evaluate((el) => {
+    el.scrollLeft = 420;
+  });
+  await expect(region).toHaveAttribute("data-scrolled-start", "true");
+
+  // Tab across all header sort buttons and assert the focused element is never obscured
+  const headerButtons = region.locator("thead button");
+  const btnCount = await headerButtons.count();
+  expect(btnCount).toBeGreaterThanOrEqual(6);
+
+  await headerButtons.first().focus();
+  for (let i = 1; i < btnCount; i++) {
+    await page.keyboard.press("Tab");
+    const uncovered = await page.evaluate(() => {
+      const active = document.activeElement as HTMLElement | null;
+      if (!active) return { ok: false, reason: "no active element" };
+      const rect = active.getBoundingClientRect();
+      const cx = rect.left + rect.width / 2;
+      const cy = rect.top + rect.height / 2;
+      const hit = document.elementFromPoint(cx, cy);
+      const ok = hit !== null && (hit === active || active.contains(hit));
+      return {
+        ok,
+        activeText: active.textContent?.trim(),
+        hitTag: hit?.tagName,
+        hitText: hit?.textContent?.trim(),
+      };
+    });
+    expect(uncovered.ok, JSON.stringify(uncovered)).toBe(true);
+  }
+});
+
+test("supports multi-sort via Shift+Enter and the toolbar Sort popover", async ({ page }) => {
+  await page.goto("/iframe.html?id=components-datagrid--basic&viewMode=story");
+  const table = page.getByRole("table", { name: "Catalog inventory" });
+  await expect(table).toBeVisible();
+
+  // Keyboard Shift+Enter adds multi-sort keys and exposes priority in accessible name
+  const priceBtn = table.getByRole("columnheader", { name: /Price/i }).getByRole("button");
+  const stockBtn = table.getByRole("columnheader", { name: /Stock/i }).getByRole("button");
+  await priceBtn.focus();
+  await priceBtn.press("Enter");
+  await stockBtn.focus();
+  await stockBtn.press("Shift+Enter");
+  await expect(table.getByRole("columnheader", { name: /Price.*sort priority 1/i })).toHaveAttribute(
+    "aria-sort",
+    "ascending",
+  );
+  await expect(table.getByRole("columnheader", { name: /Stock.*sort priority 2/i })).toHaveAttribute(
+    "aria-sort",
+    "ascending",
+  );
+
+  // Open toolbar Sort popover and clear sort without keyboard modifiers
+  await page.getByRole("button", { name: "Sort (2)" }).click();
+  await page.getByRole("button", { name: "Clear sort" }).click();
+  await expect(table.getByRole("columnheader", { name: /Price/i })).toHaveAttribute("aria-sort", "none");
+});
+
 test("expands individual rows and all rows via header toggle", async ({ page }) => {
   await page.goto("/iframe.html?id=components-datagrid--expandable&viewMode=story");
   await expect(page.getByText(/Kachi ghani single-press batch/)).toBeVisible();
