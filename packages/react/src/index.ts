@@ -8,6 +8,7 @@ export * from "./components/SuggestionReview/SuggestionReview";
 export * from "./components/Table/Table";
 export * from "./components/Pagination/Pagination";
 export * from "./components/Toolbar/Toolbar";
+export * from "./components/DataGrid/DataGrid";
 export * from "./components/DataTable/DataTable";
 export * from "./components/Link/Link";
 export * from "./components/RadioGroup/RadioGroup";
