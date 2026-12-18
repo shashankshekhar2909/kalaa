@@ -1104,7 +1104,7 @@ import { Table } from "@kalaa/react";
 
 ### DataGrid
 
-Interactive data table with global search, single and Shift+click multi-column sorting, pagination, expandable rows, sticky headers and logically pinned start/end columns. Supports controlled, uncontrolled and server-side (`manual`) modes, plus exported pure helpers (`filterRows`, `sortRows`, `paginate`).
+Interactive data table with global search, single and multi-column sorting (Shift+click, Shift+Enter/Space, or the toolbar Sort menu), pagination, expandable rows, error/retry states, sticky headers and logically pinned start/end columns. Supports controlled, uncontrolled and server-side (`manual`) modes, plus exported pure helpers (`filterRows`, `sortRows`, `paginate`).
 
 Props:
 - `caption` (`ReactNode`, required) — Accessible table caption describing the dataset.
@@ -1121,7 +1121,7 @@ Props:
 - `search` (`string`, optional) — Controlled search query.
 - `defaultSearch` (`string`, optional, default: "") — Initial search query when uncontrolled.
 - `onSearchChange` (`(search: string) => void`, optional) — Called when the active search query changes.
-- `multiSort` (`boolean`, optional, default: true) — Allow multi-column sorting via Shift+click on sortable headers.
+- `multiSort` (`boolean`, optional, default: true) — Allow multi-column sorting via Shift+click, Shift+Enter/Space on headers, or the toolbar Sort popover.
 - `sort` (`readonly DataGridSortEntry[]`, optional) — Controlled sort order entries.
 - `defaultSort` (`readonly DataGridSortEntry[]`, optional, default: []) — Initial sort order entries when uncontrolled.
 - `onSortChange` (`(sort: DataGridSortEntry[]) => void`, optional) — Called when the sort order changes.
@@ -1144,6 +1144,9 @@ Props:
 - `rowCount` (`number`, optional) — Total number of rows across all pages in `manual` mode.
 - `loading` (`boolean`, optional, default: false) — Show skeleton placeholder rows and mark the grid busy.
 - `loadingRows` (`number`, optional) — Number of skeleton rows rendered while `loading` is true.
+- `error` (`ReactNode`, optional) — Error message; when truthy, hides rows and displays an announced danger `Banner`.
+- `errorTitle` (`ReactNode`, optional, default: "Could not load rows") — Heading for the error banner. Defaults to the localised error title.
+- `onRetry` (`() => void`, optional) — Optional retry callback; renders a Retry button inside the error banner when provided.
 - `emptyTitle` (`ReactNode`, optional) — Title shown when the dataset is empty.
 - `emptyDescription` (`ReactNode`, optional) — Description shown when the dataset is empty.
 - `emptyAction` (`ReactNode`, optional) — Action element shown in the empty state.
@@ -1851,7 +1854,7 @@ import { Treemap } from "@kalaa/react/d3";
 
 ### ForceGraph
 
-Responsive D3 force-directed network graph (`d3-force`, `d3-drag`, `d3-zoom`) wrapped in a Kalaa `ChartFrame`. Colours groups with Kalaa chart tokens and distinct markers, highlights neighbours on hover or focus, supports directed link arrows, dragging, pan/zoom, settled layouts under `prefers-reduced-motion`, Tab + Enter keyboard navigation, and a "Show data" Kalaa Table toggle.
+Responsive D3 force-directed network graph (`d3-force`, `d3-drag`, `d3-zoom`) wrapped in a Kalaa `ChartFrame`. Colours groups with Kalaa chart tokens and distinct markers, highlights neighbours on hover or focus, supports directed link arrows, dragging, Ctrl/Cmd+wheel pan/zoom, a Pause/Resume simulation control (hidden under `prefers-reduced-motion`), roving tabindex + arrow-key + Enter navigation, and a "Show data" Kalaa Table toggle.
 
 Props:
 - `title` (`ReactNode`, optional) — Chart frame heading.

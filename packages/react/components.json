@@ -2025,7 +2025,7 @@
     {
       "name": "DataGrid",
       "category": "Components",
-      "purpose": "Interactive data table with global search, single and Shift+click multi-column sorting, pagination, expandable rows, sticky headers and logically pinned start/end columns. Supports controlled, uncontrolled and server-side (`manual`) modes, plus exported pure helpers (`filterRows`, `sortRows`, `paginate`).",
+      "purpose": "Interactive data table with global search, single and multi-column sorting (Shift+click, Shift+Enter/Space, or the toolbar Sort menu), pagination, expandable rows, error/retry states, sticky headers and logically pinned start/end columns. Supports controlled, uncontrolled and server-side (`manual`) modes, plus exported pure helpers (`filterRows`, `sortRows`, `paginate`).",
       "props": [
         {
           "name": "caption",
@@ -2130,7 +2130,7 @@
           "type": "boolean",
           "required": false,
           "default": "true",
-          "description": "Allow multi-column sorting via Shift+click on sortable headers."
+          "description": "Allow multi-column sorting via Shift+click, Shift+Enter/Space on headers, or the toolbar Sort popover."
         },
         {
           "name": "sort",
@@ -2285,6 +2285,27 @@
           "required": false,
           "default": null,
           "description": "Number of skeleton rows rendered while `loading` is true."
+        },
+        {
+          "name": "error",
+          "type": "ReactNode",
+          "required": false,
+          "default": null,
+          "description": "Error message; when truthy, hides rows and displays an announced danger `Banner`."
+        },
+        {
+          "name": "errorTitle",
+          "type": "ReactNode",
+          "required": false,
+          "default": "\"Could not load rows\"",
+          "description": "Heading for the error banner. Defaults to the localised error title."
+        },
+        {
+          "name": "onRetry",
+          "type": "() => void",
+          "required": false,
+          "default": null,
+          "description": "Optional retry callback; renders a Retry button inside the error banner when provided."
         },
         {
           "name": "emptyTitle",
@@ -3979,7 +4000,7 @@
     {
       "name": "ForceGraph",
       "category": "Charts/D3",
-      "purpose": "Responsive D3 force-directed network graph (`d3-force`, `d3-drag`, `d3-zoom`) wrapped in a Kalaa `ChartFrame`. Colours groups with Kalaa chart tokens and distinct markers, highlights neighbours on hover or focus, supports directed link arrows, dragging, pan/zoom, settled layouts under `prefers-reduced-motion`, Tab + Enter keyboard navigation, and a \"Show data\" Kalaa Table toggle.",
+      "purpose": "Responsive D3 force-directed network graph (`d3-force`, `d3-drag`, `d3-zoom`) wrapped in a Kalaa `ChartFrame`. Colours groups with Kalaa chart tokens and distinct markers, highlights neighbours on hover or focus, supports directed link arrows, dragging, Ctrl/Cmd+wheel pan/zoom, a Pause/Resume simulation control (hidden under `prefers-reduced-motion`), roving tabindex + arrow-key + Enter navigation, and a \"Show data\" Kalaa Table toggle.",
       "props": [
         {
           "name": "title",
