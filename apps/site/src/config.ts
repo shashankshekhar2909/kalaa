@@ -22,6 +22,6 @@ export const sb = (kind: "story" | "docs", id: string) => `${storybook}?path=/${
 export const asset = (file: string) => `${base}brand/${file}`;
 /** Public source repository and the GitHub Release that carries the current tarballs. */
 export const repo = "https://github.com/shashankshekhar2909/kalaa";
-export const releaseTag = "v0.3.2";
-export const tarballs = { tokens: "kalaa-tokens-0.3.1.tgz", react: "kalaa-react-0.3.2.tgz" };
+export const releaseTag = "v0.5.0";
+export const tarballs = { tokens: "kalaa-tokens-0.3.1.tgz", react: "kalaa-react-0.5.0.tgz" };
 export const releaseUrl = `${repo}/releases/tag/${releaseTag}`;

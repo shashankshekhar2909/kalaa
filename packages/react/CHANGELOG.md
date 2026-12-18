@@ -1,5 +1,12 @@
 # @kalaa/react
 
+## 0.5.0
+
+### Minor Changes
+
+- Add `DataGrid`: a table with search, single and multi-column sort, pagination, expandable rows, pinned start/end columns, a sticky header, loading/empty/error states and a server-side (`manual`) mode. Add `@kalaa/react/d3`, a separate entry with d3-based `D3Chart` (draw your own chart with Kalaa colours and axes), `AreaChart`, `ScatterChart`, `Treemap` and `ForceGraph`. Apps that never import `@kalaa/react/d3` do not load d3.
+- ae0f19d: Localise Kalaa's built-in UI labels and announcements with `KalaaProvider`. Use the bundled Hindi catalog, override individual messages, or connect your translation library. The provider supports right-to-left layouts, and the bundled pseudo-locale helps test longer strings. Existing usages continue to work with English defaults.
+
 ## 0.4.0
 
 ### Minor Changes
