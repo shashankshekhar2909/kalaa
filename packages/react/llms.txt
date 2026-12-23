@@ -1246,6 +1246,27 @@ import { Meter } from "@kalaa/react";
 <Meter />
 ```
 
+### MoonPhase
+
+Sixteen-phase lunar indicator (`kalā`) rendered as a pure SVG disc with a computed terminator ellipse and semantic Kalaa tokens.
+
+Props:
+- `value` (`number`, required) — Phase value from 0 to 1 (clamped): 0 is new moon, 0.5 is full moon, 1 returns to new moon at cycle end.
+- `phases` (`MoonPhaseCount`, optional, default: 16) — Quantise the cycle into this many discrete lunar steps (default 16, the sixteen kalas).
+- `variant` (`MoonPhaseVariant`, optional, default: "indicator") — Presentation and semantics: "indicator" (default), "progress" (`role="progressbar"`), or "status" (disc with tone-styled text label).
+- `label` (`ReactNode`, optional) — Visible text label; also serves as the accessible name source.
+- `valueText` (`string`, optional) — Human-readable value text (for example "62% complete"); defaults to "{percent}%".
+- `size` (`MoonPhaseSize`, optional, default: "md") — Disc diameter preset: sm (16px), md (24px, default), or lg (32px).
+- `tone` (`MoonPhaseTone`, optional, default: "accent") — Colour role for the lit portion (and status chip); default "accent".
+- `animate` (`boolean`, optional, default: false) — Smoothly animate wax/wane transitions when `value` changes (default false); ignored under `prefers-reduced-motion`.
+
+Example:
+```tsx
+import { MoonPhase } from "@kalaa/react";
+
+<MoonPhase value={0.5} variant="status" label="Full sync" tone="success" />
+```
+
 ### SuggestionReview
 
 SuggestionReview component in @kalaa/react.

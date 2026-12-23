@@ -150,6 +150,7 @@ const preview: Preview = {
             "StatusBadge",
             "ProgressBar",
             "Meter",
+            "MoonPhase",
             "Spinner",
             "Skeleton",
             "Toast",

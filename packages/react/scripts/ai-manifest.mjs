@@ -1056,6 +1056,7 @@ const CANONICAL_COMPONENT_TARGETS = [
   { name: "Pagination", dir: "Pagination" },
   { name: "Toolbar", dir: "Toolbar" },
   { name: "Meter", dir: "Meter" },
+  { name: "MoonPhase", dir: "MoonPhase" },
   { name: "SuggestionReview", dir: "SuggestionReview" },
   { name: "Logo", dir: "Logo" },
   { name: "CodeBlock", dir: "CodeBlock" },

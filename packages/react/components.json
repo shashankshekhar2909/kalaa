@@ -2574,6 +2574,70 @@
       "example": "import { Meter } from \"@kalaa/react\";\n\n<Meter />"
     },
     {
+      "name": "MoonPhase",
+      "category": "Components",
+      "purpose": "Sixteen-phase lunar indicator (`kalā`) rendered as a pure SVG disc with a computed terminator ellipse and semantic Kalaa tokens.",
+      "props": [
+        {
+          "name": "value",
+          "type": "number",
+          "required": true,
+          "default": null,
+          "description": "Phase value from 0 to 1 (clamped): 0 is new moon, 0.5 is full moon, 1 returns to new moon at cycle end."
+        },
+        {
+          "name": "phases",
+          "type": "MoonPhaseCount",
+          "required": false,
+          "default": "16",
+          "description": "Quantise the cycle into this many discrete lunar steps (default 16, the sixteen kalas)."
+        },
+        {
+          "name": "variant",
+          "type": "MoonPhaseVariant",
+          "required": false,
+          "default": "\"indicator\"",
+          "description": "Presentation and semantics: \"indicator\" (default), \"progress\" (`role=\"progressbar\"`), or \"status\" (disc with tone-styled text label)."
+        },
+        {
+          "name": "label",
+          "type": "ReactNode",
+          "required": false,
+          "default": null,
+          "description": "Visible text label; also serves as the accessible name source."
+        },
+        {
+          "name": "valueText",
+          "type": "string",
+          "required": false,
+          "default": null,
+          "description": "Human-readable value text (for example \"62% complete\"); defaults to \"{percent}%\"."
+        },
+        {
+          "name": "size",
+          "type": "MoonPhaseSize",
+          "required": false,
+          "default": "\"md\"",
+          "description": "Disc diameter preset: sm (16px), md (24px, default), or lg (32px)."
+        },
+        {
+          "name": "tone",
+          "type": "MoonPhaseTone",
+          "required": false,
+          "default": "\"accent\"",
+          "description": "Colour role for the lit portion (and status chip); default \"accent\"."
+        },
+        {
+          "name": "animate",
+          "type": "boolean",
+          "required": false,
+          "default": "false",
+          "description": "Smoothly animate wax/wane transitions when `value` changes (default false); ignored under `prefers-reduced-motion`."
+        }
+      ],
+      "example": "import { MoonPhase } from \"@kalaa/react\";\n\n<MoonPhase value={0.5} variant=\"status\" label=\"Full sync\" tone=\"success\" />"
+    },
+    {
       "name": "SuggestionReview",
       "category": "Components",
       "purpose": "SuggestionReview component in @kalaa/react.",
