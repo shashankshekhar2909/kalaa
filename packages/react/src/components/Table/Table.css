@@ -1,3 +1,17 @@
+.kl-table__wrap {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--kalaa-space-2);
+}
+
+.kl-table__footer {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--kalaa-space-2);
+}
+
 .kl-table__scroll {
   overflow: auto;
   max-inline-size: 100%;

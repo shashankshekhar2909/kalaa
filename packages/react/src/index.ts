@@ -23,6 +23,7 @@ export * from "./components/Toast/Toast";
 export * from "./components/Spinner/Spinner";
 export * from "./components/Skeleton/Skeleton";
 export * from "./components/Stat/Stat";
+export * from "./components/Freshness/Freshness";
 export * from "./components/DropZone/DropZone";
 export * from "./components/Breadcrumbs/Breadcrumbs";
 export * from "./components/Avatar/Avatar";

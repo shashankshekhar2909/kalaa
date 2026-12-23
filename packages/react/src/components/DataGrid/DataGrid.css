@@ -408,6 +408,18 @@
 }
 
 /* Footer pagination */
+.kl-data-grid__footer-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: var(--kalaa-space-3);
+}
+
+.kl-data-grid__footer-bar > .kl-data-grid__footer {
+  flex: 1 1 auto;
+}
+
 .kl-data-grid__footer {
   display: flex;
   align-items: center;

@@ -115,6 +115,7 @@ export function ScatterChart<T = ScatterChartDatum>({
   showData,
   defaultShowData = false,
   onShowDataChange,
+  provenance,
   label: explicitLabel,
   data,
   x,
@@ -553,6 +554,7 @@ export function ScatterChart<T = ScatterChartDatum>({
       showData={showData}
       defaultShowData={defaultShowData}
       onShowDataChange={onShowDataChange}
+      provenance={provenance}
       className={cx("kl-d3-scatter-chart", className)}
     >
       <div ref={containerRef} className="kl-chart__stage kl-d3__stage">

@@ -121,6 +121,7 @@ export function ForceGraph<N = ForceGraphNode, L = ForceGraphLink>({
   showData,
   defaultShowData = false,
   onShowDataChange,
+  provenance,
   label: explicitLabel,
   nodes,
   links,
@@ -796,6 +797,7 @@ export function ForceGraph<N = ForceGraphNode, L = ForceGraphLink>({
       showData={showData}
       defaultShowData={defaultShowData}
       onShowDataChange={onShowDataChange}
+      provenance={provenance}
       className={cx("kl-d3-force-graph", className)}
     >
       <div ref={containerRef} className="kl-chart__stage kl-d3__stage">

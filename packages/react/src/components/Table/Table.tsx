@@ -1,14 +1,25 @@
 import type { ComponentPropsWithRef, ReactNode } from "react";
 import { cx } from "../../util";
+import { Freshness, type Provenance } from "../Freshness/Freshness";
 
 export type TableProps = ComponentPropsWithRef<"table"> & {
   caption: ReactNode;
   hideCaption?: boolean;
   scrollLabel?: string;
+  /** Optional data freshness and provenance metadata rendered in the table footer. */
+  provenance?: Provenance;
 };
 
-export function Table({ caption, hideCaption, scrollLabel, children, className, ...props }: TableProps) {
-  return (
+export function Table({
+  caption,
+  hideCaption,
+  scrollLabel,
+  provenance,
+  children,
+  className,
+  ...props
+}: TableProps) {
+  const scroll = (
     <div
       className="kl-table__scroll"
       tabIndex={scrollLabel ? 0 : undefined}
@@ -21,6 +32,17 @@ export function Table({ caption, hideCaption, scrollLabel, children, className, 
         </caption>
         {children}
       </table>
+    </div>
+  );
+
+  if (!provenance) return scroll;
+
+  return (
+    <div className="kl-table__wrap">
+      {scroll}
+      <div className="kl-table__footer">
+        <Freshness provenance={provenance} />
+      </div>
     </div>
   );
 }

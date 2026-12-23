@@ -2018,6 +2018,13 @@
           "required": false,
           "default": null,
           "description": ""
+        },
+        {
+          "name": "provenance",
+          "type": "Provenance",
+          "required": false,
+          "default": null,
+          "description": "Optional data freshness and provenance metadata rendered in the table footer."
         }
       ],
       "example": "import { Table } from \"@kalaa/react\";\n\n<Table />"
@@ -2390,6 +2397,13 @@
           "required": false,
           "default": null,
           "description": "Accessible label for the keyboard-scrollable table region."
+        },
+        {
+          "name": "provenance",
+          "type": "Provenance",
+          "required": false,
+          "default": null,
+          "description": "Optional data freshness and provenance metadata rendered in the grid footer next to pagination."
         }
       ],
       "example": "import { DataGrid, type DataGridColumn } from \"@kalaa/react\";\n\ntype Product = { id: string; name: string; price: number };\nconst columns: DataGridColumn<Product>[] = [\n  { id: \"name\", header: \"Product\", accessor: \"name\", sortable: true },\n  { id: \"price\", header: \"Price\", accessor: \"price\", sortable: true, align: \"end\" },\n];\n\n<DataGrid caption=\"Catalog\" rows={products} columns={columns} />"
@@ -2468,6 +2482,13 @@
           "required": false,
           "default": "\"No records\"",
           "description": ""
+        },
+        {
+          "name": "provenance",
+          "type": "Provenance",
+          "required": false,
+          "default": null,
+          "description": "Optional data freshness and provenance metadata rendered in the table footer."
         }
       ],
       "example": "import { DataTable } from \"@kalaa/react\";\n\n<DataTable />"
@@ -3499,9 +3520,38 @@
           "required": false,
           "default": null,
           "description": "Secondary context or comparison period below the value."
+        },
+        {
+          "name": "provenance",
+          "type": "Provenance",
+          "required": false,
+          "default": null,
+          "description": "Optional data freshness and provenance metadata rendered below `help`."
         }
       ],
       "example": "import { Stat } from \"@kalaa/react\";\n\n<Stat\n  label=\"Products approved\"\n  value=\"1,284\"\n  delta=\"+6.4%\"\n  deltaTone=\"success\"\n  help=\"Compared with the previous 7 days\"\n/>"
+    },
+    {
+      "name": "Freshness",
+      "category": "Components",
+      "purpose": "Displays when operational data was captured, an optional source label, and a warning indicator with icon and text once the data passes its staleness threshold.",
+      "props": [
+        {
+          "name": "provenance",
+          "type": "Provenance",
+          "required": false,
+          "default": null,
+          "description": "Timestamp, optional source name and staleness threshold describing when data was captured."
+        },
+        {
+          "name": "className",
+          "type": "string",
+          "required": false,
+          "default": null,
+          "description": "Optional extra CSS class name."
+        }
+      ],
+      "example": "import { Freshness } from \"@kalaa/react\";\n\n<Freshness provenance={{ asOf: \"2026-12-23T14:02:00Z\", source: \"Prometheus\" }} />"
     },
     {
       "name": "Toast",

@@ -50,3 +50,6 @@
   color: var(--kalaa-text-subtle);
   font-size: var(--kalaa-font-size-xs);
 }
+.kl-stat__freshness {
+  margin-block-start: var(--kalaa-space-1);
+}

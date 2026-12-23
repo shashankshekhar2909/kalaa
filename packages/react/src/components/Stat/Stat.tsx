@@ -1,5 +1,6 @@
 import type { ComponentPropsWithRef, ReactNode } from "react";
 import { cx } from "../../util";
+import { Freshness, type Provenance } from "../Freshness/Freshness";
 export type StatDeltaTone = "neutral" | "success" | "warning" | "danger";
 export type StatProps = ComponentPropsWithRef<"div"> & {
   /** Metric name in sentence case (for example "Products pending review"). */
@@ -12,8 +13,19 @@ export type StatProps = ComponentPropsWithRef<"div"> & {
   deltaTone?: StatDeltaTone;
   /** Secondary context or comparison period below the value. */
   help?: ReactNode;
+  /** Optional data freshness and provenance metadata rendered below `help`. */
+  provenance?: Provenance;
 };
-export function Stat({ label, value, delta, deltaTone = "neutral", help, className, ...props }: StatProps) {
+export function Stat({
+  label,
+  value,
+  delta,
+  deltaTone = "neutral",
+  help,
+  provenance,
+  className,
+  ...props
+}: StatProps) {
   return (
     <div {...props} className={cx("kl-stat", className)}>
       <div className="kl-stat__label">{label}</div>
@@ -24,6 +36,7 @@ export function Stat({ label, value, delta, deltaTone = "neutral", help, classNa
         )}
       </div>
       {help && <div className="kl-stat__help">{help}</div>}
+      {provenance && <Freshness provenance={provenance} className="kl-stat__freshness" />}
     </div>
   );
 }

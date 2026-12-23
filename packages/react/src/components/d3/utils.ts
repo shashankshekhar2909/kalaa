@@ -51,6 +51,7 @@ export type D3ChartFrameProps = Pick<
   | "showData"
   | "defaultShowData"
   | "onShowDataChange"
+  | "provenance"
 > & {
   /** Chart frame heading. */
   title?: ReactNode;

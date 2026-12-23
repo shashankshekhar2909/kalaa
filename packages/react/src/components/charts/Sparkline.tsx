@@ -1,6 +1,7 @@
 import type { ComponentPropsWithRef } from "react";
 import { useMessages } from "../../i18n/useMessage";
 import { cx } from "../../util";
+import { Freshness, type Provenance } from "../Freshness/Freshness";
 import { formatChartNumber } from "./scales";
 
 export type SparklineTone =
@@ -23,6 +24,8 @@ export type SparklineProps = Omit<ComponentPropsWithRef<"svg">, "children"> & {
   showEndMarker?: boolean;
   /** Number formatter for the generated summary. */
   formatValue?: (value: number) => string;
+  /** Optional data freshness and provenance metadata rendered below the sparkline. */
+  provenance?: Provenance;
 };
 
 export function Sparkline({
@@ -34,6 +37,7 @@ export function Sparkline({
   area = false,
   showEndMarker = true,
   formatValue = formatChartNumber,
+  provenance,
   className,
   ...props
 }: SparklineProps) {
@@ -74,7 +78,7 @@ export function Sparkline({
   });
   const strokeColor = `var(--kalaa-${tone})`;
 
-  return (
+  const svg = (
     <svg
       {...props}
       role="img"
@@ -97,5 +101,14 @@ export function Sparkline({
         <rect x={lastCoord[0] - 2.25} y={lastCoord[1] - 2.25} width="4.5" height="4.5" fill={strokeColor} />
       )}
     </svg>
+  );
+
+  if (!provenance) return svg;
+
+  return (
+    <span className="kl-sparkline__group">
+      {svg}
+      <Freshness provenance={provenance} className="kl-sparkline__freshness" />
+    </span>
   );
 }

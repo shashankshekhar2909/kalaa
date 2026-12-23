@@ -57,6 +57,16 @@
   font-size: var(--kalaa-font-size-sm);
 }
 
+.kl-chart-frame__footer {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--kalaa-space-2);
+  padding-block-start: var(--kalaa-space-2);
+  border-block-start: 1px solid var(--kalaa-border);
+}
+
 .kl-chart {
   display: grid;
   gap: var(--kalaa-space-3);
@@ -259,6 +269,13 @@
 .kl-sparkline {
   display: inline-block;
   vertical-align: middle;
+}
+
+.kl-sparkline__group {
+  display: inline-flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--kalaa-space-1);
 }
 
 .kl-stat-trend {

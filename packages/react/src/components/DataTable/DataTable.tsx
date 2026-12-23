@@ -2,6 +2,7 @@ import { useEffect, useRef, useState, type ReactNode } from "react";
 import { useMessages } from "../../i18n/useMessage";
 import { Banner } from "../Banner/Banner";
 import { Button } from "../Button/Button";
+import type { Provenance } from "../Freshness/Freshness";
 import { Table, TableSortHeader } from "../Table/Table";
 
 export type DataTableColumn<Row> = {
@@ -23,6 +24,8 @@ export type DataTableProps<Row> = {
   onUpdate: (id: string, row: Row) => void | Promise<void>;
   onDelete: (id: string) => void | Promise<void>;
   emptyMessage?: string;
+  /** Optional data freshness and provenance metadata rendered in the table footer. */
+  provenance?: Provenance;
 };
 
 type Edit<Row> =
@@ -41,6 +44,7 @@ export function DataTable<Row>({
   onUpdate,
   onDelete,
   emptyMessage: explicitEmptyMessage,
+  provenance,
 }: DataTableProps<Row>) {
   const message = useMessages();
   const emptyMessage = message("dataTable.empty", undefined, explicitEmptyMessage);
@@ -130,7 +134,7 @@ export function DataTable<Row>({
         </Button>
       </div>
       {error && <Banner tone="danger">{error}</Banner>}
-      <Table caption={caption} scrollLabel={caption} aria-busy={pending || undefined}>
+      <Table caption={caption} scrollLabel={caption} aria-busy={pending || undefined} provenance={provenance}>
         <thead>
           <tr>
             {columns.map((column) =>
