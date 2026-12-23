@@ -4,6 +4,7 @@ export * from "./forms";
 export * from "./content";
 export * from "./components/ValueComparison/ValueComparison";
 export * from "./components/Meter/Meter";
+export * from "./components/MoonPhase/MoonPhase";
 export * from "./components/SuggestionReview/SuggestionReview";
 export * from "./components/Table/Table";
 export * from "./components/Pagination/Pagination";

@@ -1,0 +1,128 @@
+.kl-moon-phase {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--kalaa-space-2);
+  font-family: var(--kalaa-font-sans);
+  color: var(--kalaa-text);
+  line-height: var(--kalaa-line-height-body);
+  vertical-align: middle;
+}
+
+.kl-moon-phase__svg {
+  display: block;
+  flex: none;
+}
+
+.kl-moon-phase--sm .kl-moon-phase__svg {
+  inline-size: var(--kalaa-space-4);
+  block-size: var(--kalaa-space-4);
+}
+
+.kl-moon-phase--md .kl-moon-phase__svg {
+  inline-size: var(--kalaa-space-6);
+  block-size: var(--kalaa-space-6);
+}
+
+.kl-moon-phase--lg .kl-moon-phase__svg {
+  inline-size: var(--kalaa-space-8);
+  block-size: var(--kalaa-space-8);
+}
+
+.kl-moon-phase__disc {
+  fill: var(--kalaa-surface-alt);
+  stroke: var(--kalaa-border-strong);
+  stroke-width: 1.5;
+  paint-order: stroke fill;
+}
+
+.kl-moon-phase__lit {
+  fill: var(--kalaa-accent);
+}
+
+.kl-moon-phase--neutral .kl-moon-phase__lit {
+  fill: var(--kalaa-text);
+}
+
+.kl-moon-phase--accent .kl-moon-phase__lit {
+  fill: var(--kalaa-accent);
+}
+
+.kl-moon-phase--success .kl-moon-phase__lit {
+  fill: var(--kalaa-success);
+}
+
+.kl-moon-phase--warning .kl-moon-phase__lit {
+  fill: var(--kalaa-warning);
+}
+
+.kl-moon-phase--danger .kl-moon-phase__lit {
+  fill: var(--kalaa-danger);
+}
+
+.kl-moon-phase--animate .kl-moon-phase__lit {
+  transition: fill var(--kalaa-duration-base) var(--kalaa-easing-standard);
+}
+
+.kl-moon-phase__label {
+  font-size: var(--kalaa-font-size-sm);
+  font-weight: var(--kalaa-font-weight-medium);
+}
+
+.kl-moon-phase--sm .kl-moon-phase__label {
+  font-size: var(--kalaa-font-size-xs);
+}
+
+.kl-moon-phase--lg .kl-moon-phase__label {
+  font-size: var(--kalaa-font-size-base);
+}
+
+.kl-moon-phase__value {
+  font-size: var(--kalaa-font-size-sm);
+  color: var(--kalaa-text-muted);
+  font-variant-numeric: tabular-nums;
+}
+
+.kl-moon-phase--sm .kl-moon-phase__value {
+  font-size: var(--kalaa-font-size-xs);
+}
+
+.kl-moon-phase--status {
+  padding-block: var(--kalaa-space-1);
+  padding-inline: var(--kalaa-space-2);
+  border-radius: var(--kalaa-radius-sm);
+}
+
+.kl-moon-phase--status.kl-moon-phase--neutral {
+  background: var(--kalaa-surface-alt);
+  color: var(--kalaa-text);
+}
+
+.kl-moon-phase--status.kl-moon-phase--neutral .kl-moon-phase__disc {
+  fill: var(--kalaa-surface);
+}
+
+.kl-moon-phase--status.kl-moon-phase--accent {
+  background: var(--kalaa-accent-soft);
+  color: var(--kalaa-accent);
+}
+
+.kl-moon-phase--status.kl-moon-phase--success {
+  background: var(--kalaa-success-soft);
+  color: var(--kalaa-success);
+}
+
+.kl-moon-phase--status.kl-moon-phase--warning {
+  background: var(--kalaa-warning-soft);
+  color: var(--kalaa-warning);
+}
+
+.kl-moon-phase--status.kl-moon-phase--danger {
+  background: var(--kalaa-danger-soft);
+  color: var(--kalaa-danger);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .kl-moon-phase--animate .kl-moon-phase__lit {
+    transition: none;
+  }
+}
