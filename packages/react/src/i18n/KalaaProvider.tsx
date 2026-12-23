@@ -11,6 +11,8 @@ export type KalaaProviderProps = {
   asRoot?: boolean;
   messages?: Partial<Messages>;
   t?: MessageAdapter;
+  /** Clock function returning epoch milliseconds (defaults to `Date.now`). */
+  now?: () => number;
   children: ReactNode;
 };
 
@@ -23,7 +25,15 @@ export function usePortalDirection() {
   return useContext(KalaaContext).dir;
 }
 
-export function KalaaProvider({ children, asRoot = false, dir, locale, ...settings }: KalaaProviderProps) {
+export function KalaaProvider({
+  children,
+  asRoot = false,
+  dir,
+  locale,
+  messages,
+  t,
+  now,
+}: KalaaProviderProps) {
   const parent = useContext(KalaaContext);
   const direction = dir ?? parent.dir;
   const content = asRoot ? (
@@ -35,7 +45,15 @@ export function KalaaProvider({ children, asRoot = false, dir, locale, ...settin
   );
 
   return (
-    <KalaaContext.Provider value={{ ...settings, dir: direction, locale: locale ?? parent.locale }}>
+    <KalaaContext.Provider
+      value={{
+        dir: direction,
+        locale: locale ?? parent.locale,
+        messages: messages ?? parent.messages,
+        t: t ?? parent.t,
+        now: now ?? parent.now,
+      }}
+    >
       {dir === undefined ? content : <DirectionProvider direction={dir}>{content}</DirectionProvider>}
     </KalaaContext.Provider>
   );

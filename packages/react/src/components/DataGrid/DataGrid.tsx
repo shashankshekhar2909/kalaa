@@ -19,6 +19,7 @@ import { cx } from "../../util";
 import { Banner } from "../Banner/Banner";
 import { Button } from "../Button/Button";
 import { EmptyState } from "../EmptyState/EmptyState";
+import { Freshness, type Provenance } from "../Freshness/Freshness";
 import { Icon } from "../Icon/Icon";
 import { Input } from "../Input/Input";
 import { Popover } from "../Popover/Popover";
@@ -171,6 +172,8 @@ export type DataGridProps<Row = Record<string, unknown>> = Omit<ComponentPropsWi
   toolbar?: ReactNode;
   /** Accessible label for the keyboard-scrollable table region. */
   scrollLabel?: string;
+  /** Optional data freshness and provenance metadata rendered in the grid footer next to pagination. */
+  provenance?: Provenance;
 };
 
 const DEFAULT_PAGE_SIZE_OPTIONS: readonly number[] = [10, 25, 50, 100];
@@ -309,6 +312,7 @@ export function DataGrid<Row = Record<string, unknown>>({
   onRowClick,
   toolbar,
   scrollLabel: explicitScrollLabel,
+  provenance,
   className,
   ...props
 }: DataGridProps<Row>) {
@@ -1412,93 +1416,103 @@ export function DataGrid<Row = Record<string, unknown>>({
         </table>
       </div>
 
-      {paginated && (
-        <nav className="kl-data-grid__footer" aria-label={message("dataGrid.paginationLabel")}>
-          <div className="kl-data-grid__page-size">
-            <span id={`${baseId}-page-size-label`} className="kl-data-grid__muted">
-              {message("dataGrid.rowsPerPage")}
-            </span>
-            <Select
-              size="sm"
-              className="kl-data-grid__page-size-select"
-              aria-labelledby={`${baseId}-page-size-label`}
-              options={normalizedPageSizeOptions}
-              value={String(activePageSize)}
-              onValueChange={handlePageSizeChange}
-              disabled={isLoading || hasError}
-            />
-          </div>
+      {(() => {
+        const paginationNav = paginated ? (
+          <nav className="kl-data-grid__footer" aria-label={message("dataGrid.paginationLabel")}>
+            <div className="kl-data-grid__page-size">
+              <span id={`${baseId}-page-size-label`} className="kl-data-grid__muted">
+                {message("dataGrid.rowsPerPage")}
+              </span>
+              <Select
+                size="sm"
+                className="kl-data-grid__page-size-select"
+                aria-labelledby={`${baseId}-page-size-label`}
+                options={normalizedPageSizeOptions}
+                value={String(activePageSize)}
+                onValueChange={handlePageSizeChange}
+                disabled={isLoading || hasError}
+              />
+            </div>
 
-          <span className="kl-data-grid__range" dir="auto">
-            {paginationInfo.total === 0
-              ? message("dataGrid.rangeEmpty")
-              : message("dataGrid.range", {
-                  start: paginationInfo.start,
-                  end: paginationInfo.end,
-                  total: paginationInfo.total,
-                })}
-          </span>
-
-          <div className="kl-data-grid__pager">
-            <Button
-              size="sm"
-              className="kl-data-grid__page-btn"
-              aria-label={message("dataGrid.firstPage")}
-              disabled={isLoading || hasError || paginationInfo.pageCount === 0 || paginationInfo.page <= 1}
-              onClick={() => handlePageChange(1)}
-            >
-              <FirstPageGlyph />
-            </Button>
-            <Button
-              size="sm"
-              className="kl-data-grid__page-btn"
-              aria-label={message("dataGrid.previousPage")}
-              disabled={isLoading || hasError || paginationInfo.pageCount === 0 || paginationInfo.page <= 1}
-              onClick={() => handlePageChange(paginationInfo.page - 1)}
-            >
-              <Icon name="chevron-left" size="sm" className="kl-data-grid__dir-icon" />
-            </Button>
-
-            <span className="kl-data-grid__page-status">
-              {paginationInfo.pageCount === 0
-                ? message("pagination.empty")
-                : message("dataGrid.page", {
-                    page: paginationInfo.page,
-                    pageCount: paginationInfo.pageCount,
+            <span className="kl-data-grid__range" dir="auto">
+              {paginationInfo.total === 0
+                ? message("dataGrid.rangeEmpty")
+                : message("dataGrid.range", {
+                    start: paginationInfo.start,
+                    end: paginationInfo.end,
+                    total: paginationInfo.total,
                   })}
             </span>
 
-            <Button
-              size="sm"
-              className="kl-data-grid__page-btn"
-              aria-label={message("dataGrid.nextPage")}
-              disabled={
-                isLoading ||
-                hasError ||
-                paginationInfo.pageCount === 0 ||
-                paginationInfo.page >= paginationInfo.pageCount
-              }
-              onClick={() => handlePageChange(paginationInfo.page + 1)}
-            >
-              <Icon name="chevron-right" size="sm" className="kl-data-grid__dir-icon" />
-            </Button>
-            <Button
-              size="sm"
-              className="kl-data-grid__page-btn"
-              aria-label={message("dataGrid.lastPage")}
-              disabled={
-                isLoading ||
-                hasError ||
-                paginationInfo.pageCount === 0 ||
-                paginationInfo.page >= paginationInfo.pageCount
-              }
-              onClick={() => handlePageChange(paginationInfo.pageCount)}
-            >
-              <LastPageGlyph />
-            </Button>
+            <div className="kl-data-grid__pager">
+              <Button
+                size="sm"
+                className="kl-data-grid__page-btn"
+                aria-label={message("dataGrid.firstPage")}
+                disabled={isLoading || hasError || paginationInfo.pageCount === 0 || paginationInfo.page <= 1}
+                onClick={() => handlePageChange(1)}
+              >
+                <FirstPageGlyph />
+              </Button>
+              <Button
+                size="sm"
+                className="kl-data-grid__page-btn"
+                aria-label={message("dataGrid.previousPage")}
+                disabled={isLoading || hasError || paginationInfo.pageCount === 0 || paginationInfo.page <= 1}
+                onClick={() => handlePageChange(paginationInfo.page - 1)}
+              >
+                <Icon name="chevron-left" size="sm" className="kl-data-grid__dir-icon" />
+              </Button>
+
+              <span className="kl-data-grid__page-status">
+                {paginationInfo.pageCount === 0
+                  ? message("pagination.empty")
+                  : message("dataGrid.page", {
+                      page: paginationInfo.page,
+                      pageCount: paginationInfo.pageCount,
+                    })}
+              </span>
+
+              <Button
+                size="sm"
+                className="kl-data-grid__page-btn"
+                aria-label={message("dataGrid.nextPage")}
+                disabled={
+                  isLoading ||
+                  hasError ||
+                  paginationInfo.pageCount === 0 ||
+                  paginationInfo.page >= paginationInfo.pageCount
+                }
+                onClick={() => handlePageChange(paginationInfo.page + 1)}
+              >
+                <Icon name="chevron-right" size="sm" className="kl-data-grid__dir-icon" />
+              </Button>
+              <Button
+                size="sm"
+                className="kl-data-grid__page-btn"
+                aria-label={message("dataGrid.lastPage")}
+                disabled={
+                  isLoading ||
+                  hasError ||
+                  paginationInfo.pageCount === 0 ||
+                  paginationInfo.page >= paginationInfo.pageCount
+                }
+                onClick={() => handlePageChange(paginationInfo.pageCount)}
+              >
+                <LastPageGlyph />
+              </Button>
+            </div>
+          </nav>
+        ) : null;
+
+        if (!provenance) return paginationNav;
+        return (
+          <div className="kl-data-grid__footer-bar">
+            <Freshness provenance={provenance} className="kl-data-grid__freshness" />
+            {paginationNav}
           </div>
-        </nav>
-      )}
+        );
+      })()}
     </div>
   );
 }

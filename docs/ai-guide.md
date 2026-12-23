@@ -171,3 +171,22 @@ To keep parallel lane work conflict-free, the following block-local elements are
 2. **Tabular KPI figures** in `StatsBand` (`.kl-stats-band__item`) and `ProfileCard` (`.kl-profile-card__stat`) -> swap with `<Stat />`.
 3. **Inline text anchors** in `ResumeHeader`, `ProjectCard`, `Certifications`, `Awards`, `ContactCard`, `LinkList`, `FeatureGrid`, `PageFooter` -> swap with `<Link />`.
 4. **Section border rules** in `ResumeHeader`, `ProfileCard`, `PageFooter` -> swap with `<Divider />`.
+
+## 6. Data freshness
+
+Operational metrics, charts and tables accept an optional `provenance` prop (`{ asOf: Date | string | number; source?: string; staleAfterMs?: number }`) that renders a `<Freshness />` indicator in the component's footer area without affecting layout when omitted:
+
+- Supported components: `Stat`, `StatTrend`, `Sparkline`, `ChartFrame` (covering `BarChart`, `LineChart`, `DonutChart` and `Heatmap`), `D3Chart`, `AreaChart`, `ScatterChart`, `Treemap`, `ForceGraph`, `DataGrid`, `DataTable` and `Table`.
+- Staleness defaults to 15 minutes (`staleAfterMs = 900_000`). Once past `asOf + staleAfterMs`, `<Freshness />` shows a warning icon and `"Stale"` label (never colour alone) and announces the fresh-to-stale transition once via an `aria-live="polite"` region.
+- Use `useFreshness(provenance)` to read `{ state, ageMs }` directly, and pass `now={() => number}` to `<KalaaProvider>` for deterministic timestamps in tests and Storybook.
+
+```tsx
+import { Stat } from "@kalaa/react";
+
+<Stat
+  label="Orders processed"
+  value="1,284"
+  help="Last 24 hours"
+  provenance={{ asOf: "2026-12-23T14:02:00Z", source: "Prometheus" }}
+/>;
+```

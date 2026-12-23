@@ -144,6 +144,7 @@ export function Treemap<T = Record<string, unknown>>({
   showData,
   defaultShowData = false,
   onShowDataChange,
+  provenance,
   label: explicitLabel,
   data,
   id,
@@ -437,6 +438,7 @@ export function Treemap<T = Record<string, unknown>>({
       showData={showData}
       defaultShowData={defaultShowData}
       onShowDataChange={onShowDataChange}
+      provenance={provenance}
       className={cx("kl-d3-treemap", className)}
     >
       <div ref={containerRef} className="kl-d3-treemap__wrap">

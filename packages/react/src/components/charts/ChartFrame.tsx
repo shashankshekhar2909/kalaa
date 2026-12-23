@@ -3,6 +3,7 @@ import { useMessages } from "../../i18n/useMessage";
 import { cx } from "../../util";
 import { Banner } from "../Banner/Banner";
 import { EmptyState } from "../EmptyState/EmptyState";
+import { Freshness, type Provenance } from "../Freshness/Freshness";
 import { Table } from "../Table/Table";
 import { ChartLegend, type ChartLegendItem } from "./ChartLegend";
 
@@ -52,6 +53,8 @@ export type ChartFrameProps = Omit<ComponentPropsWithRef<"section">, "title"> & 
   defaultShowData?: boolean;
   /** Callback when the user toggles "Show data". */
   onShowDataChange?: (show: boolean) => void;
+  /** Optional data freshness and provenance metadata rendered in the frame footer. */
+  provenance?: Provenance;
 };
 
 export function ChartFrame({
@@ -73,6 +76,7 @@ export function ChartFrame({
   showData: controlledShowData,
   defaultShowData = false,
   onShowDataChange,
+  provenance,
   children,
   className,
   ...props
@@ -178,6 +182,12 @@ export function ChartFrame({
               </tbody>
             </Table>
           )}
+        </div>
+      )}
+
+      {provenance && (
+        <div className="kl-chart-frame__footer">
+          <Freshness provenance={provenance} />
         </div>
       )}
     </section>

@@ -1,6 +1,7 @@
 import type { ComponentPropsWithRef, ReactNode } from "react";
 import { useMessages } from "../../i18n/useMessage";
 import { cx } from "../../util";
+import { Freshness, type Provenance } from "../Freshness/Freshness";
 import { Sparkline, type SparklineTone } from "./Sparkline";
 
 export type StatTrendDirection = "up" | "down" | "flat";
@@ -25,6 +26,8 @@ export type StatTrendProps = ComponentPropsWithRef<"div"> & {
   sparklineLabel?: string;
   /** Sparkline colour tone. */
   sparklineTone?: SparklineTone;
+  /** Optional data freshness and provenance metadata rendered in the card footer. */
+  provenance?: Provenance;
 };
 
 const TREND_GLYPH: Record<StatTrendDirection, string> = {
@@ -43,6 +46,7 @@ export function StatTrend({
   data,
   sparklineLabel,
   sparklineTone,
+  provenance,
   className,
   ...props
 }: StatTrendProps) {
@@ -91,6 +95,7 @@ export function StatTrend({
           {period !== undefined && <span className="kl-stat-trend__period">{period}</span>}
         </div>
       )}
+      {provenance && <Freshness provenance={provenance} className="kl-stat-trend__freshness" />}
     </div>
   );
 }

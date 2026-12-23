@@ -193,6 +193,7 @@ export function D3Chart({
   showData,
   defaultShowData = false,
   onShowDataChange,
+  provenance,
   label: explicitLabel,
   summary,
   height = 280,
@@ -351,6 +352,7 @@ export function D3Chart({
       showData={showData}
       defaultShowData={defaultShowData}
       onShowDataChange={onShowDataChange}
+      provenance={provenance}
       className={cx("kl-d3-chart", className)}
     >
       <div ref={containerRef} className="kl-chart__stage kl-d3__stage">

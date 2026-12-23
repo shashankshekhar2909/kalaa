@@ -1075,6 +1075,7 @@ const CANONICAL_COMPONENT_TARGETS = [
   { name: "Slider", dir: "Slider" },
   { name: "Spinner", dir: "Spinner" },
   { name: "Stat", dir: "Stat" },
+  { name: "Freshness", dir: "Freshness" },
   { name: "Toast", dir: "Toast" },
   { name: "Tooltip", dir: "Tooltip" },
   // Charts/D3 (@kalaa/react/d3)

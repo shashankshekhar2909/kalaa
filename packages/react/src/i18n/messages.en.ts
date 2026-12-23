@@ -173,6 +173,11 @@ export const messagesEn = {
   "forceGraph.resumed": "Simulation resumed",
   "forceGraph.summary":
     "{label} (network graph with {nodeCount} nodes and {linkCount} links across {groupCount} groups).",
+  "freshness.age": "Updated {age}",
+  "freshness.asOf": "As of {time}",
+  "freshness.source": "· {source}",
+  "freshness.stale": "Stale",
+  "freshness.unknown": "No timestamp",
   "heatmap.cell": "{row}, {column}: {value} (level {level} of 5)",
   "heatmap.cells": "{label} cells",
   "heatmap.defaultColumn": "Col 1",
