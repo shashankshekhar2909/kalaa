@@ -1,5 +1,11 @@
 # @kalaa/react
 
+## 0.6.0
+
+### Minor Changes
+
+- Add data freshness and provenance: `Freshness`, `useFreshness`, a `KalaaProvider` `now` clock, and an optional `provenance` prop on Stat, StatTrend, Sparkline, chart frames, the d3 charts, Table, DataTable and DataGrid. Add the `MoonPhase` component (16 kalā phases; indicator, progress and status variants) with en and hi messages.
+
 ## 0.5.0
 
 ### Minor Changes
